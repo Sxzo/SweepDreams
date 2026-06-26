@@ -1,0 +1,32 @@
+/* Sweep Dreams — Radii, borders, shadows, motion.
+   Soft civic surfaces: low, cool-tinted shadows; medium radii; calm motion. */
+
+:root {
+  /* Radii */
+  --radius-xs:  6px;
+  --radius-sm:  10px;   /* buttons, inputs */
+  --radius-md:  14px;
+  --radius-lg:  20px;   /* cards */
+  --radius-xl:  28px;   /* hero / map panel */
+  --radius-pill:999px;  /* tags, badges, ward chips */
+
+  /* Borders */
+  --border-1: 1px solid var(--border-subtle);
+  --border-2: 1.5px solid var(--border-strong);
+
+  /* Shadows — cool navy tint, never harsh */
+  --shadow-xs: 0 1px 2px rgba(14,34,56,0.06);
+  --shadow-sm: 0 2px 6px rgba(14,34,56,0.07);
+  --shadow-md: 0 6px 20px rgba(14,34,56,0.09);
+  --shadow-lg: 0 16px 40px rgba(14,34,56,0.12);
+  --shadow-map:0 24px 60px rgba(14,34,56,0.18);
+
+  /* Focus ring */
+  --ring: 0 0 0 3px rgba(65,182,230,0.45);
+
+  /* Motion — calm, no bounce */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);  /* @kind other */
+  --dur-fast: 120ms;  /* @kind other */
+  --dur:      200ms;  /* @kind other */
+  --dur-slow: 360ms;  /* @kind other */
+}

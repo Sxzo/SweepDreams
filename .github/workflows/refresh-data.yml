@@ -1,0 +1,36 @@
+name: Refresh schedule data
+
+# Re-ingest the City schedule into Supabase. The City publishes a new dataset
+# each season, so this runs monthly during sweeping season (and on demand).
+# Note: if the dataset ID changes year to year, update scripts/ingest_schedule.py.
+on:
+  schedule:
+    - cron: "0 8 1 * *" # 1st of each month, 08:00 UTC
+  workflow_dispatch:
+    inputs:
+      year:
+        description: "Schedule year to ingest"
+        required: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Ingest schedule
+        env:
+          FLASK_SECRET_KEY: ${{ secrets.FLASK_SECRET_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SCHEDULE_YEAR: ${{ secrets.SCHEDULE_YEAR }}
+        run: |
+          if [ -n "${{ github.event.inputs.year }}" ]; then
+            python scripts/ingest_schedule.py --year "${{ github.event.inputs.year }}"
+          else
+            python scripts/ingest_schedule.py
+          fi

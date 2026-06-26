@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+  <body style="font-family: Arial, sans-serif; line-height: 1.5; color: #222">
+    <h2>Move your car tonight</h2>
+    <p>
+      Street sweeping for <strong>{{ zone }}</strong> is scheduled for
+      <strong>{{ sweep_date | format_date }}</strong>.
+    </p>
+    <p>Move your car off the posted side tonight to avoid the $60 ticket.</p>
+    <p style="color: #777; font-size: 13px">
+      Reminder zone wrong, or want to stop these?
+      <a href="{{ manage_url }}">Manage your reminders</a>.
+    </p>
+    <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0" />
+    <p style="color: #999; font-size: 12px">
+      You're receiving this because you signed up for Chicago street-sweeping reminders at
+      sweepdreams.org. <a href="{{ unsubscribe_url }}">Unsubscribe</a>.<br />
+      {{ sender_address }}
+    </p>
+  </body>
+</html>

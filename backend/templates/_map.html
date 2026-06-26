@@ -1,0 +1,55 @@
+{# Real Leaflet map container. The actual map (light CARTO/OSM tiles, the
+   ward/section boundary from zones.geojson, and the address star pin) is drawn
+   by static/maps.js. The chip + legend are HTML overlays floating on top.
+   - map_id: DOM id so page JS can target this map (e.g. "hero-map").
+   - ward:   initial chip label (updated by JS after a search / on rotation). #}
+
+{% from "_icons.html" import star %}
+
+{% macro ward_map(ward='', height=420, map_id='') -%}
+<div class="ward-map">
+  <div class="ward-map__canvas"{% if map_id %} id="{{ map_id }}"{% endif %} style="height: {{ height }}px"></div>
+  <div class="ward-map__chip">
+    <span class="ward-badge">
+      {{ star(16, 'var(--sky-500)') }}
+      <span class="ward-badge__label" data-ward-label>Ward {{ ward }}</span>
+    </span>
+  </div>
+  <div class="ward-map__legend">
+    <span class="key"><span class="swatch-ward"></span> Your zone</span>
+    <span class="key"><span class="swatch-pin"></span> Your address</span>
+  </div>
+</div>
+{%- endmacro %}
+
+{# Stylized vector hero map — a calm brand illustration of "where sweeping
+   happens" (river, parks, street lattice, a highlighted zone, the sweep route,
+   and a star pin). Not a real tile map. The SVG body is empty: app.js renders a
+   hand-stylized layout of a real Chicago sweep area into these layer groups and
+   crossfades the whole scene through several areas. #}
+{% macro hero_map(ward='42', street='STATE STREET', height=400, map_id='hero-map') -%}
+<div class="ward-map ward-map--hero" id="{{ map_id }}">
+  <svg viewBox="0 0 600 420" width="100%" height="{{ height }}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Stylized map of a Chicago sweep area being swept">
+    <g data-scene>
+      <g data-layer="grid"></g>
+      <g data-layer="parks"></g>
+      <g data-layer="arterials"></g>
+      <g data-layer="water"></g>
+      <g data-layer="zone"></g>
+      <g data-layer="route"></g>
+      <g data-layer="pin"></g>
+      <g data-layer="labels"></g>
+    </g>
+  </svg>
+  <div class="ward-map__chip">
+    <span class="ward-badge">
+      {{ star(16, 'var(--sky-500)') }}
+      <span class="ward-badge__label" data-ward-label>Ward {{ ward }}</span>
+    </span>
+  </div>
+  <div class="ward-map__legend">
+    <span class="key"><span class="swatch-route"></span> Sweep route</span>
+    <span class="key"><span class="swatch-ward"></span> Your ward</span>
+  </div>
+</div>
+{%- endmacro %}

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  <body style="font-family: Arial, sans-serif; line-height: 1.5; color: #222">
+    <h2>Confirm your SweepDreams reminders</h2>
+    <p>You asked to be reminded before street sweeping in <strong>{{ zone }}</strong>.</p>
+    <p>Click below to confirm and start getting reminders the evening before each sweep:</p>
+    <p>
+      <a
+        href="{{ confirm_url }}"
+        style="background: #eb6900; color: #fff; padding: 12px 20px; text-decoration: none; border-radius: 6px; display: inline-block"
+        >Confirm my reminders</a
+      >
+    </p>
+    <p style="color: #777; font-size: 13px">
+      If you didn't request this, you can ignore this email and you'll never hear from us again.
+    </p>
+    <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0" />
+    <p style="color: #999; font-size: 12px">
+      Chicago street-sweeping reminders from sweepdreams.org.
+      <a href="{{ unsubscribe_url }}">Unsubscribe</a>.<br />
+      {{ sender_address }}
+    </p>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+<!-- @dsCard group="Spacing" viewport="700x150" name="Radii" subtitle="Soft civic corners · sm 10 → xl 28 → pill" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  body { margin: 0; padding: 24px; background: var(--white); font-family: var(--font-sans); }
+  .row { display: flex; gap: 18px; }
+  .col { text-align: center; }
+  .box { width: 84px; height: 64px; background: var(--sky-100); border: 1.5px solid var(--sky-300); }
+  .t { font-family: var(--font-mono); font-size: 11px; color: var(--ink-600); margin-top: 8px; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="col"><div class="box" style="border-radius:var(--radius-xs)"></div><div class="t">xs · 6</div></div>
+    <div class="col"><div class="box" style="border-radius:var(--radius-sm)"></div><div class="t">sm · 10</div></div>
+    <div class="col"><div class="box" style="border-radius:var(--radius-md)"></div><div class="t">md · 14</div></div>
+    <div class="col"><div class="box" style="border-radius:var(--radius-lg)"></div><div class="t">lg · 20</div></div>
+    <div class="col"><div class="box" style="border-radius:var(--radius-xl)"></div><div class="t">xl · 28</div></div>
+    <div class="col"><div class="box" style="border-radius:var(--radius-pill)"></div><div class="t">pill</div></div>
+  </div>
+</body>
+</html>

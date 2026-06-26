@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% from "_ticket.html" import ticket_stub, ticket_tear %}
+{% from "_map.html" import ward_map %}
+{% import "_icons.html" as ui %}
+{% block title %}You're all set - Sweep Dreams{% endblock %}
+{% block content %}
+<div class="container-narrow" style="padding: 40px 24px 0">
+  {% if state == "ok" %}
+
+  <!-- The tear: a violation ticket rips in half. (JS-enhanced; hidden without JS.) -->
+  <div id="confirm-tearing" hidden>
+    <div style="min-height: 520px; display: flex; flex-direction: column; align-items: center; justify-content: center">
+      <div id="tear-status" style="height: 26px; margin-bottom: 26px; font: 600 15px/1 var(--font-mono); letter-spacing: 0.04em; color: var(--ink-500); transition: color 300ms">
+        Tearing up your ticket…
+      </div>
+      {{ ticket_tear(ward=ward) }}
+    </div>
+  </div>
+
+  <!-- The payoff. -->
+  <div id="confirm-done">
+    <div class="text-center" style="margin-top: 4px">
+      <span class="badge badge--protected"><span class="badge__dot"></span>Confirmed</span>
+      <h1 style="font: 800 36px/1.05 var(--font-sans); letter-spacing: -0.03em; color: var(--ink-900); margin: 16px 0 8px">You're all set.</h1>
+      <p class="lede" style="max-width: 420px; margin: 0 auto 28px; font-size: 17px">
+        Ward {{ ward }} is covered. Here's the only street-cleaning notice you'll ever want — keep it.
+      </p>
+    </div>
+
+    <div style="display: flex; justify-content: center; margin-bottom: 28px">
+      {{ ticket_stub('protected', ward=ward) }}
+    </div>
+
+    {% if map_shape %}
+    <div style="margin-bottom: 16px">{{ ward_map(ward, 280, 'confirm-map-canvas') }}</div>
+    {% endif %}
+
+    {% if next_sweep %}
+    <div class="banner banner--protected">
+      {{ ui.icon('check-circle', 22) }}
+      <div class="banner__body" style="flex: 1">
+        <div class="banner__title">Next sweep: {{ next_sweep }}</div>
+        We'll email you the evening before, and again the morning of.
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card" style="margin-top: 16px; margin-bottom: 8px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <div class="feature__icon" style="width: 40px; height: 40px">{{ ui.icon('bell', 20) }}</div>
+          <div>
+            <div style="font: 700 15px/1.2 var(--font-sans); color: var(--ink-900)">Reminders are on for the season</div>
+            <div style="font: 500 13px/1.3 var(--font-sans); color: var(--ink-500)">Running through November</div>
+          </div>
+        </div>
+        <a class="btn btn--secondary btn--sm" href="{{ manage_url }}">{{ ui.icon('pencil', 16) }} Manage</a>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="card text-center" style="padding: 36px; margin-top: 40px">
+    <div class="status-icon" style="background: var(--red-50); color: var(--red-500)">{{ ui.icon('clock', 32) }}</div>
+    <h1 class="display-h1" style="font-size: 28px">This link is invalid or expired</h1>
+    <p class="lede" style="margin-bottom: 20px">Open the most recent Sweep Dreams email and use its link, or sign up again.</p>
+    <a class="btn btn--primary" href="{{ url_for('index') }}">Back to Sweep Dreams</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+{% if state == "ok" %}
+<script id="confirm-map-data" type="application/json">{{ map_shape | tojson if map_shape else 'null' }}</script>
+<script>
+  (function () {
+    var tearing = document.getElementById("confirm-tearing");
+    var done = document.getElementById("confirm-done");
+    var tear = document.getElementById("tear");
+    var status = document.getElementById("tear-status");
+
+    var confirmMap = null;
+    function showConfirmMap() {
+      var el = document.getElementById("confirm-map-canvas");
+      var dataEl = document.getElementById("confirm-map-data");
+      if (!el || !dataEl || !window.SweepMaps || !window.L) return;
+      var shape;
+      try {
+        shape = JSON.parse(dataEl.textContent);
+      } catch (e) {
+        return;
+      }
+      if (!shape) return;
+      if (!confirmMap) confirmMap = window.SweepMaps.create(el, { interactive: true });
+      confirmMap.invalidate();
+      confirmMap.setZone(shape);
+      setTimeout(function () {
+        confirmMap.invalidate();
+        confirmMap.setZone(shape);
+      }, 60);
+    }
+
+    if (!tearing || !done || !tear) {
+      // No-JS-tear fallback path: the payoff is already visible, so draw the map now.
+      showConfirmMap();
+      return;
+    }
+
+    // Enhance: hide the static success, play the tear, then reveal it.
+    done.hidden = true;
+    tearing.hidden = false;
+
+    setTimeout(function () {
+      tear.classList.add("is-torn");
+      if (status) {
+        status.textContent = "No ticket. Ever.";
+        status.style.color = "var(--green-600)";
+      }
+    }, 1100);
+
+    setTimeout(function () {
+      tearing.hidden = true;
+      done.hidden = false;
+      window.scrollTo(0, 0);
+      showConfirmMap();
+    }, 3000);
+  })();
+</script>
+{% endif %}
+{% endblock %}

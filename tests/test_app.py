@@ -1,0 +1,286 @@
+from backend.app import create_app
+from backend.services import zones
+from backend.services.geocode import GeocodeResult
+
+
+def test_healthz(client):
+    resp = client.get("/healthz")
+    assert resp.status_code == 200
+    assert resp.get_json()["status"] == "ok"
+
+
+def test_index_renders(client):
+    resp = client.get("/")
+    assert resp.status_code == 200
+    assert b"Find my ward" in resp.data
+
+
+def test_index_links_to_find(client):
+    resp = client.get("/")
+    assert resp.status_code == 200
+    # The landing page should route into the dedicated find page, not run the
+    # search/result/email flow inline.
+    assert b"/find" in resp.data
+    assert b'id="view-result"' not in resp.data
+
+
+def test_find_renders(client):
+    resp = client.get("/find")
+    assert resp.status_code == 200
+    assert b"Find your ward" in resp.data
+    # The full search -> result -> email -> inbox flow lives here.
+    assert b'id="search-form"' in resp.data
+    assert b'id="view-result"' in resp.data
+    assert b'id="subscribe-form"' in resp.data
+
+
+def test_search_empty_address_400(client):
+    resp = client.post("/api/search", json={"address": ""})
+    assert resp.status_code == 400
+
+
+def test_search_happy_path(client, monkeypatch):
+    monkeypatch.setattr(
+        "backend.app.geocode_address",
+        lambda addr: GeocodeResult(lat=41.9, lng=-87.6, matched_address="123 Main St"),
+    )
+    monkeypatch.setattr(
+        "backend.app.find_zone",
+        lambda lat, lng: zones.Zone(ward="04", section="13"),
+    )
+    monkeypatch.setattr(
+        "backend.app.geometry_for",
+        lambda ward, section: {
+            "geometry": {"type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 0]]]},
+            "bounds": [[0, 0], [1, 1]],
+        },
+    )
+    resp = client.post("/api/search", json={"address": "123 Main St"})
+    assert resp.status_code == 200
+    body = resp.get_json()
+    assert body["ward"] == "04"
+    assert body["section"] == "13"
+    assert "Ward 4" in body["zone_label"]
+    assert body["point"] == {"lat": 41.9, "lng": -87.6}
+    assert body["geometry"]["type"] == "Polygon"
+    assert body["bounds"] == [[0, 0], [1, 1]]
+
+
+def test_zone_shape_requires_ward(client):
+    resp = client.get("/api/zone-shape")
+    assert resp.status_code == 400
+
+
+def test_zone_shape_section(client, monkeypatch):
+    monkeypatch.setattr(
+        "backend.app.geometry_for",
+        lambda ward, section: {
+            "geometry": {"type": "Polygon", "coordinates": []},
+            "bounds": [[0, 0], [1, 1]],
+        },
+    )
+    resp = client.get("/api/zone-shape?ward=4&section=13")
+    assert resp.status_code == 200
+    body = resp.get_json()
+    assert body["geometry"]["type"] == "Polygon"
+    assert body["bounds"] == [[0, 0], [1, 1]]
+    assert "max-age" in resp.headers.get("Cache-Control", "")
+
+
+def test_zone_shape_unknown_404(client, monkeypatch):
+    monkeypatch.setattr("backend.app.ward_outline", lambda ward: None)
+    resp = client.get("/api/zone-shape?ward=99")
+    assert resp.status_code == 404
+
+
+def test_manage_request_page(client):
+    resp = client.get("/manage")
+    assert resp.status_code == 200
+    assert b"Email me my link" in resp.data
+
+
+def test_manage_link_generic_when_no_account(client, monkeypatch):
+    sent = []
+    monkeypatch.setattr("backend.app.send_manage_link_email", lambda *a, **k: sent.append(a))
+    resp = client.post("/api/manage-link", json={"email": "nobody@example.com"})
+    assert resp.status_code == 200
+    assert resp.get_json() == {"ok": True}
+    assert sent == []
+
+
+def test_manage_link_honeypot(client, monkeypatch):
+    monkeypatch.setattr(
+        "backend.app.send_manage_link_email",
+        lambda *a, **k: (_ for _ in ()).throw(AssertionError("should not send")),
+    )
+    resp = client.post(
+        "/api/manage-link", json={"email": "x@example.com", "website": "spam"}
+    )
+    assert resp.status_code == 200
+    assert resp.get_json() == {"ok": True}
+
+
+def test_manage_link_invalid_email_400(client):
+    resp = client.post("/api/manage-link", json={"email": "not-an-email"})
+    assert resp.status_code == 400
+
+
+def test_search_address_not_found(client, monkeypatch):
+    monkeypatch.setattr("backend.app.geocode_address", lambda addr: None)
+    resp = client.post("/api/search", json={"address": "nowhere"})
+    assert resp.status_code == 404
+
+
+def test_suggest_short_query_returns_empty(client):
+    resp = client.get("/api/suggest?q=abc")
+    assert resp.status_code == 200
+    assert resp.get_json()["suggestions"] == []
+
+
+def test_suggest_happy_path(client, monkeypatch):
+    monkeypatch.setattr(
+        "backend.app.suggest_addresses",
+        lambda q, limit=5: ["123 Main St, Chicago, IL", "125 Main St, Chicago, IL"],
+    )
+    resp = client.get("/api/suggest?q=123 Main")
+    assert resp.status_code == 200
+    body = resp.get_json()
+    assert body["suggestions"][0] == "123 Main St, Chicago, IL"
+    assert len(body["suggestions"]) == 2
+
+
+def test_suggest_post_json(client, monkeypatch):
+    monkeypatch.setattr(
+        "backend.app.suggest_addresses",
+        lambda q, limit=5: ["2100 W Belmont Ave, Chicago, IL"],
+    )
+    resp = client.post("/api/suggest", json={"query": "2100 W Belmont"})
+    assert resp.status_code == 200
+    assert resp.get_json()["suggestions"] == ["2100 W Belmont Ave, Chicago, IL"]
+
+
+def test_suggest_addresses_dedupes_and_caps(monkeypatch):
+    from backend.services import geocode
+
+    class FakeResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "suggestions": [
+                    {"text": "100 W NORTH AVE, 60610"},
+                    {"text": "100 W NORTH AVE, 60610"},
+                    {"text": "200 W NORTH AVE, 60610"},
+                ]
+            }
+
+    monkeypatch.setattr(geocode.requests, "get", lambda *a, **k: FakeResp())
+    out = geocode.suggest_addresses("100 W North", limit=5)
+    assert out == ["100 W NORTH AVE, 60610", "200 W NORTH AVE, 60610"]
+
+
+def test_geocode_prefers_chicago_addresspoints(monkeypatch):
+    from backend.services import geocode
+
+    class FakeResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "candidates": [
+                    {
+                        "address": "805 N MILWAUKEE AVE, 60642",
+                        "location": {"x": -87.6555, "y": 41.8966},
+                        "score": 100,
+                    }
+                ]
+            }
+
+    def fake_get(url, *a, **k):
+        assert "AddressPoints" in url  # never reaches Census on the happy path
+        return FakeResp()
+
+    monkeypatch.setattr(geocode.requests, "get", fake_get)
+    result = geocode.geocode_address("805 N Milwaukee Ave")
+    assert result is not None
+    assert (result.lat, result.lng) == (41.8966, -87.6555)
+    assert result.matched_address == "805 N MILWAUKEE AVE, 60642"
+
+
+def test_geocode_falls_back_to_census(monkeypatch):
+    from backend.services import geocode
+
+    class ChicagoEmpty:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"candidates": []}
+
+    class CensusHit:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "result": {
+                    "addressMatches": [
+                        {
+                            "matchedAddress": "1 N STATE ST, CHICAGO, IL",
+                            "coordinates": {"x": -87.6278, "y": 41.8819},
+                        }
+                    ]
+                }
+            }
+
+    def fake_get(url, *a, **k):
+        return ChicagoEmpty() if "AddressPoints" in url else CensusHit()
+
+    monkeypatch.setattr(geocode.requests, "get", fake_get)
+    result = geocode.geocode_address("1 N State St")
+    assert result is not None
+    assert result.matched_address == "1 N STATE ST, CHICAGO, IL"
+    assert (result.lat, result.lng) == (41.8819, -87.6278)
+
+
+def test_suggest_addresses_short_query_skips_network(monkeypatch):
+    from backend.services import geocode
+
+    def boom(*a, **k):
+        raise AssertionError("network must not be called for short queries")
+
+    monkeypatch.setattr(geocode.requests, "get", boom)
+    assert geocode.suggest_addresses("abc") == []
+
+
+def test_suggest_addresses_request_error_returns_empty(monkeypatch):
+    from backend.services import geocode
+
+    def fail(*a, **k):
+        raise geocode.requests.RequestException("boom")
+
+    monkeypatch.setattr(geocode.requests, "get", fail)
+    assert geocode.suggest_addresses("123 Main Street") == []
+
+
+def test_confirm_invalid_token(client):
+    resp = client.get("/confirm?token=garbage")
+    assert resp.status_code == 400
+
+
+def test_status_invalid_token(client):
+    resp = client.get("/api/status?token=garbage")
+    assert resp.status_code == 400
+    assert resp.get_json()["status"] == "unknown"
+
+
+def test_done_invalid_token(client):
+    resp = client.get("/done?token=garbage")
+    assert resp.status_code == 400
+
+
+def test_create_app_testing_skips_strict_validation():
+    # Should not raise even without Supabase/Resend configured.
+    assert create_app(testing=True) is not None

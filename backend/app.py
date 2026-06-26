@@ -1,0 +1,410 @@
+"""SweepDreams Flask application factory and routes.
+
+Routes stay thin: they validate input, call the service layer, and render a
+template or return JSON. All business logic lives in ``backend.services``.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+
+from email_validator import EmailNotValidError, validate_email
+from flask import Flask, jsonify, redirect, render_template, request, url_for
+from flask_limiter import Limiter
+
+from backend.config import get_settings
+from backend.logging_utils import mask_email
+from backend.services import db
+from backend.services.email import (
+    send_confirmation_email,
+    send_manage_link_email,
+    send_zone_changed_email,
+)
+from backend.services.geocode import geocode_address, suggest_addresses
+from backend.services.schedule import format_date
+from backend.services.tokens import (
+    make_confirm_token,
+    make_manage_token,
+    make_status_token,
+    read_confirm_token,
+    read_manage_token,
+    read_status_token,
+)
+from backend.services.turnstile import verify_turnstile
+from backend.services.zone_utils import normalize_section, normalize_ward, zone_label
+from backend.services.zones import find_zone, geometry_for, ward_outline
+
+logger = logging.getLogger(__name__)
+
+
+def _client_ip() -> str:
+    forwarded = request.headers.get("X-Forwarded-For", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.remote_addr or "unknown"
+
+
+def _serialize_dates(dates) -> list[dict]:
+    return [{"iso": d.isoformat(), "label": format_date(d)} for d in dates]
+
+
+def create_app(testing: bool = False) -> Flask:
+    settings = get_settings()
+    is_production = os.environ.get("VERCEL") == "1" or os.environ.get("FLASK_ENV") == "production"
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+
+    if not testing:
+        # Fail loudly in production if core config is missing; never run with
+        # debug/tracebacks enabled in production.
+        settings.validate(strict=is_production)
+
+    app = Flask(__name__)
+    app.config["SECRET_KEY"] = settings.secret_key or "dev-only-insecure-key"
+    app.config["TESTING"] = testing
+    app.config["TURNSTILE_SITE_KEY"] = settings.turnstile_site_key
+    app.config["PUBLIC_BASE_URL"] = settings.public_base_url
+    app.config["JSON_SORT_KEYS"] = False
+    if not is_production:
+        app.config["TEMPLATES_AUTO_RELOAD"] = True
+        app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+
+    limiter = Limiter(
+        key_func=_client_ip,
+        app=app,
+        default_limits=[],
+        storage_uri=settings.ratelimit_storage_uri,
+        enabled=not testing,
+    )
+    # Keep a strong reference so the limiter (held weakly by the route
+    # decorators) is not garbage-collected when create_app returns.
+    app.extensions["sweepdreams_limiter"] = limiter
+
+    # ---- pages ----------------------------------------------------------
+
+    @app.get("/")
+    def index():
+        return render_template("index.html")
+
+    @app.get("/find")
+    def find():
+        # The find-your-ward flow (search -> result -> email -> inbox) lives on
+        # its own route so it has a real URL, refresh/back behavior, and clean
+        # analytics. The address itself stays out of the URL (see static/app.js).
+        return render_template("find.html", turnstile_site_key=settings.turnstile_site_key)
+
+    @app.get("/healthz")
+    def healthz():
+        return jsonify({"status": "ok"})
+
+    # ---- zone search ----------------------------------------------------
+
+    @app.post("/api/search")
+    @limiter.limit("20 per minute")
+    def search():
+        data = request.get_json(silent=True) or request.form
+        address = (data.get("address") or "").strip()
+        if not address:
+            return jsonify({"error": "Please enter an address."}), 400
+
+        result = geocode_address(address)
+        if result is None:
+            return jsonify({"error": "We couldn't find that address. Try adding more detail."}), 404
+
+        zone = find_zone(result.lat, result.lng)
+        if zone is None:
+            return (
+                jsonify({"error": "That address doesn't appear to be in a Chicago sweeping zone."}),
+                404,
+            )
+
+        dates = db.upcoming_sweep_dates(zone.ward, zone.section) if settings.db_enabled else []
+        shape = geometry_for(zone.ward, zone.section)
+        return jsonify(
+            {
+                "ward": zone.ward,
+                "section": zone.section,
+                "zone_label": zone_label(zone.ward, zone.section),
+                "matched_address": result.matched_address,
+                "upcoming_dates": _serialize_dates(dates),
+                "point": {"lat": result.lat, "lng": result.lng},
+                "geometry": shape["geometry"] if shape else None,
+                "bounds": shape["bounds"] if shape else None,
+            }
+        )
+
+    @app.get("/api/zone-shape")
+    @limiter.limit("60 per minute")
+    def zone_shape():
+        ward = request.args.get("ward")
+        if not ward:
+            return jsonify({"error": "ward is required"}), 400
+        ward = normalize_ward(ward)
+        section = request.args.get("section")
+        if section:
+            shape = geometry_for(ward, normalize_section(section))
+        else:
+            shape = ward_outline(ward)
+        if not shape:
+            return jsonify({"error": "Unknown zone."}), 404
+        resp = jsonify(shape)
+        # Boundaries are static; let the browser/CDN cache them aggressively.
+        resp.headers["Cache-Control"] = "public, max-age=86400"
+        return resp
+
+    # ---- address suggestions (autocomplete) ----------------------------
+
+    @app.route("/api/suggest", methods=["GET", "POST"])
+    @limiter.limit("30 per minute")
+    def suggest():
+        if request.method == "POST":
+            data = request.get_json(silent=True) or request.form
+            query = (data.get("query") or "").strip()
+        else:
+            query = (request.args.get("q") or request.args.get("query") or "").strip()
+
+        if len(query) < 4:
+            return jsonify({"suggestions": []})
+
+        return jsonify({"suggestions": suggest_addresses(query)})
+
+    # ---- manage-link request (passwordless "email me my link") -----------
+
+    @app.post("/api/manage-link")
+    @limiter.limit("5 per hour")
+    def manage_link():
+        data = request.get_json(silent=True) or request.form
+
+        # Honeypot: real users never fill this hidden field.
+        if (data.get("website") or "").strip():
+            return jsonify({"ok": True})
+
+        # Always respond identically so we never reveal whether an email is on
+        # file (no account enumeration).
+        generic = {"ok": True}
+
+        raw_email = (data.get("email") or "").strip()
+        try:
+            email = validate_email(raw_email, check_deliverability=False).normalized.lower()
+        except EmailNotValidError:
+            return jsonify({"error": "Please enter a valid email address."}), 400
+
+        if settings.db_enabled:
+            sub = db.get_subscription_by_email(email)
+            if sub and sub.get("status") != "unsubscribed":
+                base = settings.public_base_url
+                manage_token = make_manage_token(sub["id"])
+                manage_url = f"{base}/manage?token={manage_token}"
+                unsubscribe_url = f"{base}/unsubscribe?token={manage_token}"
+                send_manage_link_email(email, manage_url, unsubscribe_url)
+
+        logger.info("Manage-link requested for %s", mask_email(email))
+        return jsonify(generic)
+
+    # ---- subscribe ------------------------------------------------------
+
+    @app.post("/api/subscribe")
+    @limiter.limit("8 per hour")
+    def subscribe():
+        data = request.get_json(silent=True) or request.form
+
+        # Honeypot: real users never fill this hidden field.
+        if (data.get("website") or "").strip():
+            logger.info("Rejected signup via honeypot from ip=%s", _client_ip())
+            return jsonify({"ok": True})  # Pretend success to fool bots.
+
+        if not verify_turnstile(data.get("turnstile_token"), _client_ip()):
+            return jsonify({"error": "Bot check failed. Please try again."}), 400
+
+        raw_email = (data.get("email") or "").strip()
+        try:
+            email = validate_email(raw_email, check_deliverability=False).normalized.lower()
+        except EmailNotValidError:
+            return jsonify({"error": "Please enter a valid email address."}), 400
+
+        ward = data.get("ward")
+        section = data.get("section")
+        if not ward or not section:
+            return jsonify({"error": "Please pick your zone first."}), 400
+        ward = normalize_ward(ward)
+        section = normalize_section(section)
+
+        sub = db.upsert_pending_subscription(email, ward, section)
+
+        base = settings.public_base_url
+        manage_token = make_manage_token(sub["id"])
+        unsubscribe_url = f"{base}/unsubscribe?token={manage_token}"
+        # Lets the post-signup page poll for the email click and then advance.
+        status_token = make_status_token(sub["id"])
+        if sub["status"] == "confirmed":
+            manage_url = f"{base}/manage?token={manage_token}"
+            send_zone_changed_email(email, ward, section, manage_url, unsubscribe_url)
+            message = "Your zone was updated. Check your inbox for confirmation."
+        else:
+            confirm_url = f"{base}/confirm?token={make_confirm_token(sub['id'])}"
+            send_confirmation_email(email, ward, section, confirm_url, unsubscribe_url)
+            message = "Almost there! Check your email to confirm your reminders."
+
+        logger.info("Signup processed for %s zone=%s/%s", mask_email(email), ward, section)
+        return jsonify(
+            {
+                "ok": True,
+                "message": message,
+                "status": sub["status"],
+                "status_token": status_token,
+            }
+        )
+
+    # ---- confirm --------------------------------------------------------
+
+    def _render_confirmed_payoff(sub: dict):
+        """The "ticket torn / you're all set" page, shared by /confirm and /done."""
+        manage_url = f"{settings.public_base_url}/manage?token={make_manage_token(sub['id'])}"
+        next_dates = (
+            db.upcoming_sweep_dates(sub["ward"], sub["section"], limit=1)
+            if settings.db_enabled
+            else []
+        )
+        shape = geometry_for(sub["ward"], sub["section"])
+        return render_template(
+            "confirm.html",
+            state="ok",
+            zone=zone_label(sub["ward"], sub["section"]),
+            ward=sub["ward"],
+            next_sweep=format_date(next_dates[0]) if next_dates else None,
+            manage_url=manage_url,
+            map_shape=shape,
+        )
+
+    @app.get("/confirm")
+    def confirm():
+        token = request.args.get("token", "")
+        subscription_id = read_confirm_token(token)
+        if not subscription_id:
+            return render_template("confirm.html", state="invalid"), 400
+
+        sub = db.confirm_subscription(subscription_id)
+        if not sub:
+            return render_template("confirm.html", state="invalid"), 404
+
+        return _render_confirmed_payoff(sub)
+
+    @app.get("/api/status")
+    def subscription_status():
+        """Lightweight poll for the post-signup waiting screen.
+
+        Returns only the subscription status (never PII) for the id carried by a
+        short-lived, signed status token.
+        """
+        token = request.args.get("token", "")
+        subscription_id = read_status_token(token)
+        if not subscription_id:
+            return jsonify({"status": "unknown"}), 400
+        sub = db.get_subscription(subscription_id) if settings.db_enabled else None
+        if not sub:
+            return jsonify({"status": "unknown"}), 404
+        return jsonify({"status": sub["status"]})
+
+    @app.get("/done")
+    def done():
+        """On-site payoff the waiting screen advances to once the email is clicked.
+
+        Reuses the status token (no confirm token needed here); only renders the
+        celebration if the subscription is already confirmed.
+        """
+        token = request.args.get("token", "")
+        subscription_id = read_status_token(token)
+        if not subscription_id:
+            return render_template("confirm.html", state="invalid"), 400
+        sub = db.get_subscription(subscription_id) if settings.db_enabled else None
+        if not sub:
+            return render_template("confirm.html", state="invalid"), 404
+        if sub["status"] != "confirmed":
+            # Not confirmed yet — send them back to finish in their inbox.
+            return redirect(url_for("index"))
+        return _render_confirmed_payoff(sub)
+
+    # ---- manage / unsubscribe ------------------------------------------
+
+    @app.get("/manage")
+    def manage():
+        token = request.args.get("token", "")
+        # No token at all: this is the "email me my manage link" entry point.
+        if not token:
+            return render_template(
+                "manage.html",
+                state="request",
+                turnstile_site_key=settings.turnstile_site_key,
+            )
+        subscription_id = read_manage_token(token)
+        if not subscription_id:
+            return render_template("manage.html", state="invalid"), 400
+        sub = db.get_subscription(subscription_id)
+        if not sub:
+            return render_template("manage.html", state="invalid"), 404
+
+        dates = db.upcoming_sweep_dates(sub["ward"], sub["section"])
+        return render_template(
+            "manage.html",
+            state="ok",
+            token=token,
+            sub=sub,
+            zone=zone_label(sub["ward"], sub["section"]),
+            upcoming_dates=dates,
+            turnstile_site_key=settings.turnstile_site_key,
+        )
+
+    @app.post("/manage")
+    def manage_update():
+        token = request.form.get("token", "")
+        subscription_id = read_manage_token(token)
+        if not subscription_id:
+            return render_template("manage.html", state="invalid"), 400
+        sub = db.get_subscription(subscription_id)
+        if not sub:
+            return render_template("manage.html", state="invalid"), 404
+
+        action = request.form.get("action")
+        if action == "unsubscribe":
+            db.unsubscribe(subscription_id)
+            return render_template("manage.html", state="unsubscribed")
+
+        if action == "update_zone":
+            ward = request.form.get("ward")
+            section = request.form.get("section")
+            if ward and section:
+                db.update_zone(subscription_id, ward, section)
+            return render_template("manage.html", state="updated")
+
+        return render_template("manage.html", state="invalid"), 400
+
+    @app.route("/unsubscribe", methods=["GET", "POST"])
+    def unsubscribe_link():
+        token = request.args.get("token", "")
+        subscription_id = read_manage_token(token)
+        if not subscription_id:
+            # One-click (POST) callers expect a 2xx; humans get the page.
+            if request.method == "POST":
+                return ("", 400)
+            return render_template("manage.html", state="invalid"), 400
+
+        db.unsubscribe(subscription_id)
+
+        # RFC 8058 one-click unsubscribe from the email client: respond 200, no page.
+        if request.method == "POST":
+            return ("", 200)
+        return render_template("manage.html", state="unsubscribed")
+
+    return app
+
+
+# Expose a module-level app for local `flask run` / gunicorn if desired.
+app = create_app()
+
+
+if __name__ == "__main__":
+    app.run(debug=os.environ.get("FLASK_ENV") != "production", port=5000)

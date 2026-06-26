@@ -1,0 +1,48 @@
+/* Sweep Dreams — Typography tokens
+   Hanken Grotesk for everything (300–900). JetBrains Mono for ward numbers,
+   dates and schedule "ticket-stub" text. Display is tight-tracked & heavy;
+   body is comfortable at 1.55. */
+
+:root {
+  --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-receipt: 'VT323', 'JetBrains Mono', ui-monospace, monospace;  /* dot-matrix receipt/serial print */
+
+  /* Font sizes (type scale) */
+  --fs-display-xl: 4rem;     /* 64 — hero */
+  --fs-display-lg: 3rem;     /* 48 */
+  --fs-display-md: 2.25rem;  /* 36 */
+  --fs-title:      1.75rem;  /* 28 */
+  --fs-heading:    1.375rem; /* 22 */
+  --fs-body-lg:    1.125rem; /* 18 */
+  --fs-body:       1rem;     /* 16 */
+  --fs-small:      0.875rem; /* 14 */
+  --fs-caption:    0.8125rem;/* 13 */
+  --fs-mono:       0.875rem; /* 14 mono */
+
+  /* Weights */
+  --fw-light:   300;  /* @kind font */
+  --fw-regular: 400;  /* @kind font */
+  --fw-medium:  500;  /* @kind font */
+  --fw-semibold:600;  /* @kind font */
+  --fw-bold:    700;  /* @kind font */
+  --fw-black:   800;  /* @kind font */
+
+  /* Line heights */
+  --lh-tight:   1.04;  /* @kind font */
+  --lh-snug:    1.18;  /* @kind font */
+  --lh-normal:  1.4;   /* @kind font */
+  --lh-relaxed: 1.55;  /* @kind font */
+
+  /* Letter spacing */
+  --ls-tight:   -0.03em;  /* @kind font */
+  --ls-snug:    -0.015em; /* @kind font */
+  --ls-normal:  0;        /* @kind font */
+  --ls-wide:    0.04em;   /* @kind font */
+  --ls-caps:    0.12em;   /* @kind font */
+
+  /* Semantic text styles (compose with shorthand vars) */
+  --text-display:  var(--fw-black) var(--fs-display-xl)/var(--lh-tight) var(--font-sans);
+  --text-h1:       var(--fw-bold)  var(--fs-display-md)/var(--lh-snug)  var(--font-sans);
+  --text-h2:       var(--fw-semibold) var(--fs-heading)/var(--lh-snug) var(--font-sans);
+}

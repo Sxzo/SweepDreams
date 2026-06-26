@@ -1,0 +1,33 @@
+---
+description: Sweep Dreams design system — the source of truth for all frontend/UI work
+alwaysApply: true
+---
+
+# Sweep Dreams Design System
+
+The in-repo `design-system/` folder is the **source of truth** for all frontend/UI design.
+Read `design-system/readme.md` before any UI work, and reuse its tokens and components — never invent new colors, fonts, spacing, or one-off styles.
+
+## Foundations (use the CSS variables, not raw values)
+
+- Tokens live in `design-system/tokens/` (`colors.css`, `typography.css`, `spacing.css`, `effects.css`); `design-system/styles.css` is the single entry point.
+- **Color jobs:** navy `--ink-900` = primary actions + text · sky `--sky-400` = brand accent/links/map · red `--red-500` = ticket/alert (sparingly) · green `--green-500` = protected/confirmed · gold = rare success flourish · `--ticket-orange` = the violation-notice band only.
+- **Surfaces:** page `--cloud-100`, cards white, neutrals are blue-tinted `--ink-*`.
+- **Type:** `Hanken Grotesk` for everything; `JetBrains Mono` for civic data only (ward numbers, dates, time windows, eyebrows) — never for prose. Display is heavy (800) and tight (`-0.03em`).
+- **Spacing:** 4px grid via `--space-*`. Containers: `--container` (1140) / `--container-narrow` (560) for forms.
+- **Shape/elevation:** radii buttons/inputs 10px, cards 20px, hero/map 28px, pills round. Use cool navy-tinted `--shadow-*`; 1px `--ink-100` hairline borders. No hard/black shadows or glows.
+- **Motion:** one easing `--ease`, 120–360ms, calm with no bounce. Focus = 3px sky ring `--ring`.
+
+## Components
+
+Prefer the existing components in `design-system/components/` over building new ones:
+`brand/` (StarMark, Logo), `core/` (Button, IconButton, TextField, Card, Badge, Switch),
+`sweep/` (WardBadge, TicketStub, TicketTear), `feedback/` (Banner). Each has a `.prompt.md` documenting variants/props.
+
+## Brand & voice
+
+- Calm, not loud; functional minimalism — one job per screen.
+- Voice: calm, dryly funny neighbor. Second person, present tense, sentence case (only mono eyebrows/civic data are ALL-CAPS).
+- Short copy (headlines ≤ 5 words), at most one "!" per page, **no emoji ever**.
+- Icons: Lucide line icons (2px stroke, `currentColor`). The Chicago six-pointed star is the logo, not an icon.
+- The orange `TicketStub` / `TicketTear` is the signature motif — use the tear as a once-per-flow moment, not a pattern.

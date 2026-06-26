@@ -1,0 +1,63 @@
+-- SweepDreams database schema (Supabase / Postgres).
+-- Run in the Supabase SQL editor, or via `supabase db push` with a migration.
+--
+-- Security model: Row Level Security is ENABLED with NO public policies, so the
+-- anon/public key cannot read or write any of these tables. The server uses the
+-- service-role key (which bypasses RLS) and is the only thing that touches data.
+
+-- Needed for gen_random_uuid().
+create extension if not exists "pgcrypto";
+
+-- --------------------------------------------------------------------------
+-- subscriptions
+-- --------------------------------------------------------------------------
+create table if not exists public.subscriptions (
+    id            uuid primary key default gen_random_uuid(),
+    email         text not null unique,
+    ward          text not null,
+    section       text not null,
+    status        text not null default 'pending'
+                  check (status in ('pending', 'confirmed', 'unsubscribed')),
+    created_at    timestamptz not null default now(),
+    confirmed_at  timestamptz,
+    updated_at    timestamptz not null default now()
+);
+
+create index if not exists subscriptions_zone_idx
+    on public.subscriptions (ward, section);
+create index if not exists subscriptions_status_idx
+    on public.subscriptions (status);
+
+-- --------------------------------------------------------------------------
+-- sweep_dates  (concrete calendar dates derived from the City schedule)
+-- --------------------------------------------------------------------------
+create table if not exists public.sweep_dates (
+    id          bigint generated always as identity primary key,
+    ward        text not null,
+    section     text not null,
+    sweep_date  date not null,
+    unique (ward, section, sweep_date)
+);
+
+create index if not exists sweep_dates_zone_idx
+    on public.sweep_dates (ward, section);
+create index if not exists sweep_dates_date_idx
+    on public.sweep_dates (sweep_date);
+
+-- --------------------------------------------------------------------------
+-- sent_reminders  (idempotency log so we never double-send)
+-- --------------------------------------------------------------------------
+create table if not exists public.sent_reminders (
+    id               bigint generated always as identity primary key,
+    subscription_id  uuid not null references public.subscriptions (id) on delete cascade,
+    sweep_date       date not null,
+    sent_at          timestamptz not null default now(),
+    unique (subscription_id, sweep_date)
+);
+
+-- --------------------------------------------------------------------------
+-- Lock everything down. No policies => no anon access. Service role bypasses.
+-- --------------------------------------------------------------------------
+alter table public.subscriptions  enable row level security;
+alter table public.sweep_dates    enable row level security;
+alter table public.sent_reminders enable row level security;

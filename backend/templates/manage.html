@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% import "_icons.html" as ui %}
+{% block title %}Manage reminders - Sweep Dreams{% endblock %}
+{% block content %}
+<main class="manage-main">
+  {% if state == "ok" %}
+  <div class="manage-head">
+    <div>
+      <div class="eyebrow">Your sweep alerts</div>
+      <h1>Manage reminders</h1>
+    </div>
+    <span class="badge badge--protected"><span class="badge__dot"></span>Active</span>
+  </div>
+
+  <div class="card card--flush" style="margin-top: 24px">
+    <div class="manage-account">
+      {{ ui.ward_badge(sub.ward, 'md', night=True) }}
+      <span class="manage-account__email">{{ sub.email }}</span>
+    </div>
+    <form class="manage-form" method="post" action="{{ url_for('manage_update') }}">
+      <input type="hidden" name="token" value="{{ token }}" />
+      <input type="hidden" name="action" value="update_zone" />
+      <div style="font: 700 15px/1.3 var(--font-sans); color: var(--ink-900)">Change your zone</div>
+      <div style="font: 500 13px/1.4 var(--font-sans); color: var(--ink-500); margin-top: -4px">
+        Moved? Point your alerts at a new ward and section.
+      </div>
+      <div class="field-row">
+        <div class="field" style="flex: 1; min-width: 120px">
+          <label class="field__label" for="ward">Ward</label>
+          <div class="field__control">
+            <input id="ward" name="ward" value="{{ sub.ward }}" required />
+          </div>
+        </div>
+        <div class="field" style="flex: 1; min-width: 120px">
+          <label class="field__label" for="section">Section</label>
+          <div class="field__control">
+            <input id="section" name="section" value="{{ sub.section }}" required />
+          </div>
+        </div>
+      </div>
+      <div>
+        <button type="submit" class="btn btn--primary">Update zone</button>
+      </div>
+    </form>
+  </div>
+
+  {% if upcoming_dates %}
+  <h3 class="section-title" style="margin: 28px 0 14px">Upcoming sweeps</h3>
+  <div class="sweep-list">
+    {% for d in upcoming_dates %}
+    <div class="manage-sweep-row">
+      {{ ui.icon('calendar', 18) }}
+      <div class="manage-sweep-row__text">
+        {{ d.strftime('%a') }}, {{ d.strftime('%B') }} {{ d.day }}
+      </div>
+      {% if loop.first %}
+      <span class="badge badge--alert"><span class="badge__dot"></span>Next up</span>
+      {% else %}
+      <span class="badge">Scheduled</span>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="danger-zone">
+    <div>
+      <div class="danger-zone__title">Stop all alerts</div>
+      <div class="danger-zone__note">Unsubscribe from Ward {{ sub.ward }}. You can always come back.</div>
+    </div>
+    <form method="post" action="{{ url_for('manage_update') }}">
+      <input type="hidden" name="token" value="{{ token }}" />
+      <input type="hidden" name="action" value="unsubscribe" />
+      <button type="submit" class="btn btn--danger btn--sm">Unsubscribe</button>
+    </form>
+  </div>
+
+  {% elif state == "request" %}
+  <div id="manage-request">
+    <div class="text-center" style="margin-top: 8px">
+      <div class="eyebrow">Manage your alerts</div>
+      <h1 class="display-h1" style="font-size: 30px; margin-top: 10px">Find your reminders</h1>
+      <p class="lede" style="max-width: 420px; margin: 0 auto 8px">
+        Enter the email you signed up with and we'll send your private manage link.
+      </p>
+    </div>
+    <div class="card" style="padding: 32px; margin-top: 20px">
+      <form id="manage-link-form" autocomplete="off">
+        <!-- Honeypot: hidden from humans, bots tend to fill it. -->
+        <div class="hp" aria-hidden="true">
+          <label for="website">Website</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <div class="field field--lg" id="manage-email-field">
+          <label class="field__label" for="manage-email">Email address</label>
+          <div class="field__control">
+            {{ ui.icon('mail', 18) }}
+            <input id="manage-email" name="email" type="email" placeholder="you@email.com" required />
+          </div>
+          <p class="field__hint" id="manage-email-error" hidden></p>
+        </div>
+        <div style="margin-top: 20px">
+          <button type="submit" class="btn btn--primary btn--lg btn--full">Email me my link</button>
+        </div>
+      </form>
+      <p class="fine-print">We'll only ever email you about street sweeping.</p>
+    </div>
+  </div>
+
+  <div id="manage-link-sent" class="card text-center" hidden style="padding: 36px; margin-top: 40px">
+    <div class="status-icon">{{ ui.icon('mail', 32) }}</div>
+    <h1 class="display-h1" style="font-size: 28px">Check your inbox</h1>
+    <p class="lede" style="margin-bottom: 0">
+      If that email has alerts with us, we just sent its manage link.
+    </p>
+  </div>
+
+  {% elif state == "link_sent" %}
+  <div class="card text-center" style="padding: 36px; margin-top: 40px">
+    <div class="status-icon">{{ ui.icon('mail', 32) }}</div>
+    <h1 class="display-h1" style="font-size: 28px">Check your inbox</h1>
+    <p class="lede" style="margin-bottom: 0">
+      If that email has alerts with us, we just sent its manage link.
+    </p>
+  </div>
+
+  {% elif state == "updated" %}
+  <div class="card text-center" style="padding: 36px; margin-top: 40px">
+    <div class="status-icon" style="background: var(--green-50); color: var(--green-600)">{{ ui.icon('check', 32) }}</div>
+    <h1 class="display-h1" style="font-size: 28px">Zone updated</h1>
+    <p class="lede" style="margin-bottom: 20px">Your reminders now follow your new zone.</p>
+    <a class="btn btn--primary" href="{{ url_for('index') }}">Back to Sweep Dreams</a>
+  </div>
+
+  {% elif state == "unsubscribed" %}
+  <div class="card text-center" style="padding: 36px; margin-top: 40px">
+    <div class="status-icon">{{ ui.icon('moon', 32) }}</div>
+    <h1 class="display-h1" style="font-size: 28px">You're unsubscribed</h1>
+    <p class="lede" style="margin-bottom: 20px">You won't get any more reminders. Changed your mind?</p>
+    <a class="btn btn--primary" href="{{ url_for('index') }}">Sign up again</a>
+  </div>
+
+  {% else %}
+  <div class="card text-center" style="padding: 36px; margin-top: 40px">
+    <div class="status-icon" style="background: var(--red-50); color: var(--red-500)">{{ ui.icon('clock', 32) }}</div>
+    <h1 class="display-h1" style="font-size: 28px">This link is invalid or expired</h1>
+    <p class="lede" style="margin-bottom: 20px">Open the most recent Sweep Dreams email and use its manage link.</p>
+    <a class="btn btn--primary" href="{{ url_for('index') }}">Back to Sweep Dreams</a>
+  </div>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block scripts %}
+{% if state == "request" %}
+<script>
+  (function () {
+    var form = document.getElementById("manage-link-form");
+    if (!form) return;
+    var request = document.getElementById("manage-request");
+    var sent = document.getElementById("manage-link-sent");
+    var field = document.getElementById("manage-email-field");
+    var error = document.getElementById("manage-email-error");
+
+    function showError(msg) {
+      if (field) field.classList.add("field--error");
+      if (error) {
+        error.textContent = msg;
+        error.hidden = false;
+      }
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (field) field.classList.remove("field--error");
+      if (error) error.hidden = true;
+      var btn = form.querySelector("button[type=submit]");
+      if (btn) btn.disabled = true;
+
+      var body = {
+        email: (form.querySelector("#manage-email") || {}).value || "",
+        website: (form.querySelector("#website") || {}).value || "",
+      };
+
+      fetch("/api/manage-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      })
+        .then(function (r) {
+          return r.json().then(function (d) {
+            return { ok: r.ok, data: d };
+          });
+        })
+        .then(function (res) {
+          if (!res.ok) {
+            showError((res.data && res.data.error) || "Something went wrong. Try again.");
+            if (btn) btn.disabled = false;
+            return;
+          }
+          if (request) request.hidden = true;
+          if (sent) sent.hidden = false;
+          window.scrollTo(0, 0);
+        })
+        .catch(function () {
+          showError("Something went wrong. Try again.");
+          if (btn) btn.disabled = false;
+        });
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

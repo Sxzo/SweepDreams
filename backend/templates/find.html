@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% from "_map.html" import ward_map %}
+{% import "_icons.html" as ui %}
+{% block title %}Find your ward · Sweep Dreams{% endblock %}
+{% block content %}
+
+<!-- ============ VIEW: Search ============ -->
+<section id="view-search" class="container find-main" data-view>
+  <div class="find-lookup">
+    <div class="eyebrow">Chicago street sweeping · April-November</div>
+    <h1 class="find-title">Find your ward.</h1>
+    <p class="find-lede">
+      Enter your address. We'll put it on the map and match it to the right sweeping zone.
+    </p>
+
+    <form id="search-form" class="find-search" autocomplete="off">
+      <div class="field field--lg">
+        <label class="field__label" for="address">Chicago address</label>
+        <div class="field__control">
+          {{ ui.icon('map-pin', 18) }}
+          <input id="address" name="address" type="text" placeholder="1234 W Somewhere St"
+            autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"
+            aria-controls="suggestions" required />
+        </div>
+        <ul id="suggestions" class="suggest-list" role="listbox" hidden></ul>
+      </div>
+      <button type="submit" class="btn btn--primary btn--lg" id="search-btn">
+        Find my ward {{ ui.icon('arrow-right', 18) }}
+      </button>
+    </form>
+    <p id="search-error" class="field__hint field--error" hidden></p>
+  </div>
+
+  <div class="find-map-preview" aria-label="Map preview">
+    {{ ward_map('', 520, 'find-map-canvas') }}
+  </div>
+</section>
+
+<!-- ============ VIEW: Result ============ -->
+<section id="view-result" class="container result-main" data-view hidden>
+  <a class="back-link" data-go="search">{{ ui.icon('arrow-left', 16) }} Back</a>
+  <div class="result-grid">
+    <div id="result-map">{{ ward_map('', 460, 'result-map-canvas') }}</div>
+    <div class="card result-card">
+      <div class="result-card__head">
+        <div>
+          <div class="eyebrow">Match found</div>
+          <h2>Your sweep zone</h2>
+        </div>
+        <span class="ward-badge ward-badge--lg">
+          {{ ui.star(20, 'var(--sky-500)') }}
+          <span class="ward-badge__label"><span id="result-ward-num">Ward</span></span>
+        </span>
+      </div>
+      <p class="result-address">
+        {{ ui.icon('map-pin', 16) }} <span id="result-address"></span>
+      </p>
+      <div class="banner banner--protected result-banner">
+        {{ ui.icon('check-circle', 22) }}
+        <div>
+          <div class="banner__title">You found the right ward.</div>
+          <div class="banner__body">Next step: get the night-before nudge and stop reading wet paper signs.</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="result-section-title">
+        <h3 class="section-title">Upcoming sweeps</h3>
+        <span class="badge badge--sky"><span class="badge__dot"></span>City schedule</span>
+      </div>
+      <ul id="result-dates" class="sweep-list"></ul>
+      <p id="result-no-dates" class="muted" hidden style="font-size: 14px">
+        No sweeps are scheduled right now. We'll email you as soon as new dates post.
+      </p>
+      <div class="result-card__actions">
+        <button type="button" class="btn btn--primary btn--lg btn--full" id="to-email">
+          <span id="to-email-label">Get email alerts</span> {{ ui.icon('arrow-right', 18) }}
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW: Email ============ -->
+<section id="view-email" class="container-narrow" data-view hidden style="padding-top: 56px">
+  <a class="back-link" data-go="result">{{ ui.icon('arrow-left', 16) }} Back to schedule</a>
+  <div class="card" style="padding: 32px; margin-top: 18px">
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 18px">
+      <span class="ward-badge">
+        {{ ui.star(16, 'var(--sky-500)') }}
+        <span class="ward-badge__label"><span id="email-ward-num">Ward</span></span>
+      </span>
+    </div>
+    <h1 class="display-h1">Where should we send your alerts?</h1>
+    <p class="lede">
+      You'll get an email the night before each sweep, and a nudge the morning of. That's it.
+    </p>
+    <form id="subscribe-form" autocomplete="off">
+      <input type="hidden" id="ward" name="ward" />
+      <input type="hidden" id="section" name="section" />
+
+      <!-- Honeypot: hidden from humans, bots tend to fill it. -->
+      <div class="hp" aria-hidden="true">
+        <label for="website">Website</label>
+        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="field field--lg" id="email-field">
+        <label class="field__label" for="email">Email address</label>
+        <div class="field__control">
+          {{ ui.icon('mail', 18) }}
+          <input id="email" name="email" type="email" placeholder="you@email.com" required />
+        </div>
+        <p class="field__hint" id="email-error" hidden></p>
+      </div>
+
+      {% if turnstile_site_key %}
+      <div
+        class="cf-turnstile"
+        data-sitekey="{{ turnstile_site_key }}"
+        data-callback="onTurnstile"
+        data-appearance="interaction-only"
+        data-theme="light"
+        data-size="flexible"
+      ></div>
+      {% endif %}
+
+      <div style="margin-top: 20px">
+        <button type="submit" class="btn btn--primary btn--lg btn--full">Start my sweep alerts</button>
+      </div>
+    </form>
+    <p class="fine-print">
+      Free, no account. We never share your email or send anything but sweeping reminders.
+    </p>
+  </div>
+</section>
+
+<!-- ============ VIEW: Check inbox (waits for the email click, then advances) ============ -->
+<section id="view-inbox" class="container-narrow" data-view hidden style="padding-top: 56px">
+  <div class="card text-center" style="padding: 36px">
+    <div class="status-icon">{{ ui.icon('mail', 32) }}</div>
+    <h1 class="display-h1" style="font-size: 30px">Check your inbox</h1>
+    <p class="lede" style="margin-bottom: 4px">We sent a confirmation link to</p>
+    <p class="mono-strong" id="inbox-email" style="margin: 0 0 24px">you@email.com</p>
+    <p class="muted" style="max-width: 400px; margin: 0 auto 16px; font-size: 15px">
+      Tap the link to switch on your alerts. It keeps the bots out and confirms we've got the right
+      address.
+    </p>
+    <p id="inbox-waiting" class="muted" style="display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600">
+      <span class="spinner" aria-hidden="true"></span> Waiting for you to confirm — this page will continue on its own…
+    </p>
+    <p id="inbox-continue" hidden style="margin-top: 20px">
+      <a id="inbox-continue-link" class="btn btn--primary btn--lg" href="#">You're confirmed — continue {{ ui.icon('arrow-right', 18) }}</a>
+    </p>
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+{% if turnstile_site_key %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

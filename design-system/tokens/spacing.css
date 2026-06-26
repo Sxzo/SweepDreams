@@ -1,0 +1,26 @@
+/* Sweep Dreams — Spacing & sizing tokens. 4px base grid. */
+
+:root {
+  --space-0:  0;
+  --space-1:  0.25rem;  /* 4  */
+  --space-2:  0.5rem;   /* 8  */
+  --space-3:  0.75rem;  /* 12 */
+  --space-4:  1rem;     /* 16 */
+  --space-5:  1.5rem;   /* 24 */
+  --space-6:  2rem;     /* 32 */
+  --space-7:  2.5rem;   /* 40 */
+  --space-8:  3rem;     /* 48 */
+  --space-9:  4rem;     /* 64 */
+  --space-10: 6rem;     /* 96 */
+
+  /* Layout */
+  --container:   1140px;
+  --container-narrow: 560px;  /* forms: email, confirm */
+  --gutter:      var(--space-5);
+
+  /* Control sizing */
+  --control-h:    48px;   /* default button / input height */
+  --control-h-sm: 38px;
+  --control-h-lg: 56px;
+  --tap-min:      44px;
+}

@@ -1,0 +1,24 @@
+<!-- @dsCard group="Spacing" viewport="700x170" name="Shadows" subtitle="Low, cool navy-tinted elevation" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  body { margin: 0; padding: 28px; background: var(--cloud-100); font-family: var(--font-sans); }
+  .row { display: flex; gap: 26px; }
+  .col { text-align: center; }
+  .box { width: 92px; height: 64px; background: var(--white); border-radius: var(--radius-md); }
+  .t { font-family: var(--font-mono); font-size: 11px; color: var(--ink-600); margin-top: 12px; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="col"><div class="box" style="box-shadow:var(--shadow-xs)"></div><div class="t">xs</div></div>
+    <div class="col"><div class="box" style="box-shadow:var(--shadow-sm)"></div><div class="t">sm</div></div>
+    <div class="col"><div class="box" style="box-shadow:var(--shadow-md)"></div><div class="t">md</div></div>
+    <div class="col"><div class="box" style="box-shadow:var(--shadow-lg)"></div><div class="t">lg</div></div>
+    <div class="col"><div class="box" style="box-shadow:var(--shadow-map)"></div><div class="t">map</div></div>
+  </div>
+</body>
+</html>
