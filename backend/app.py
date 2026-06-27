@@ -86,16 +86,20 @@ def create_app(testing: bool = False) -> Flask:
 
     # ---- pages ----------------------------------------------------------
 
+    def _render_find_page():
+        return render_template("find.html", turnstile_site_key=settings.turnstile_site_key)
+
     @app.get("/")
     def index():
-        return render_template("index.html")
+        return _render_find_page()
 
     @app.get("/find")
     def find():
-        # The find-your-ward flow (search -> result -> email -> inbox) lives on
-        # its own route so it has a real URL, refresh/back behavior, and clean
-        # analytics. The address itself stays out of the URL (see static/app.js).
-        return render_template("find.html", turnstile_site_key=settings.turnstile_site_key)
+        return _render_find_page()
+
+    @app.get("/slice-ticket")
+    def slice_ticket():
+        return render_template("slice_ticket.html")
 
     @app.get("/healthz")
     def healthz():

@@ -8,9 +8,10 @@
 <section id="view-search" class="container find-main" data-view>
   <div class="find-lookup">
     <div class="eyebrow">Chicago street sweeping · April-November</div>
-    <h1 class="find-title">Find your ward.</h1>
+    <h1 class="find-title">Get street sweeping alerts before the ticket.</h1>
     <p class="find-lede">
-      Enter your address. We'll put it on the map and match it to the right sweeping zone.
+      Enter your address. We'll match it to Chicago's street-sweeping schedule and notify you
+      before your block is posted.
     </p>
 
     <form id="search-form" class="find-search" autocomplete="off">
@@ -29,37 +30,123 @@
       </button>
     </form>
     <p id="search-error" class="field__hint field--error" hidden></p>
+    <div class="find-trust">
+      <span class="badge badge--protected"><span class="badge__dot"></span>Free forever</span>
+      <span class="find-trust__note">No account · No spam · City schedule data</span>
+    </div>
   </div>
 
   <div class="find-map-preview" aria-label="Map preview">
     {{ ward_map('', 520, 'find-map-canvas') }}
   </div>
+
+  <p class="find-data-note">
+    Chicago collected $11.4M from street-cleaning tickets in 2020.
+    Signing up for alerts costs $0.00.
+    Sources:
+    <a href="https://chicagoreader.com/news-politics/why-sweep-the-streets/" target="_blank" rel="noopener">Chicago Reader</a>,
+    <a href="https://www.chicago.gov/city/en/depts/fin/provdrs/parking_and_redlightcitationadministration/supp_info/ParkingStandingandComplianceViolations.html" target="_blank" rel="noopener">City violation schedule</a>.
+  </p>
 </section>
 
 <!-- ============ VIEW: Result ============ -->
 <section id="view-result" class="container result-main" data-view hidden>
   <a class="back-link" data-go="search">{{ ui.icon('arrow-left', 16) }} Back</a>
   <div class="result-grid">
-    <div id="result-map">{{ ward_map('', 460, 'result-map-canvas') }}</div>
-    <div class="card result-card">
-      <div class="result-card__head">
+    <div class="result-summary">
+      <div>
+        <div class="eyebrow">Match found</div>
+        <h2>Your sweep zone</h2>
+        <p class="result-address">
+          {{ ui.icon('map-pin', 16) }} <span id="result-address"></span>
+        </p>
+      </div>
+      <span class="ward-badge ward-badge--lg">
+        {{ ui.star(20, 'var(--sky-500)') }}
+        <span class="ward-badge__label"><span id="result-ward-num">Ward</span></span>
+      </span>
+    </div>
+
+    <div class="result-map-panel" id="result-map">{{ ward_map('', 460, 'result-map-canvas') }}</div>
+
+    <div class="card notify-card" id="notify-card">
+      <div class="notify-card__head">
         <div>
-          <div class="eyebrow">Match found</div>
-          <h2>Your sweep zone</h2>
+          <div class="eyebrow">Notify me</div>
+          <h2>Pick your nudge</h2>
         </div>
-        <span class="ward-badge ward-badge--lg">
-          {{ ui.star(20, 'var(--sky-500)') }}
-          <span class="ward-badge__label"><span id="result-ward-num">Ward</span></span>
+        <span class="badge badge--protected"><span class="badge__dot"></span>Free</span>
+      </div>
+
+      <div class="notify-tabs" role="tablist" aria-label="Notification options">
+        <button type="button" class="notify-tab is-active" id="notify-tab-email" data-notify-tab="email" role="tab" aria-selected="true" aria-controls="notify-panel-email">
+          {{ ui.icon('mail', 17) }} Email alerts
+        </button>
+        <button type="button" class="notify-tab" id="notify-tab-ics" data-notify-tab="ics" role="tab" aria-selected="false" aria-controls="notify-panel-ics">
+          {{ ui.icon('calendar', 17) }} Calendar file
+        </button>
+        <span class="notify-tab notify-tab--disabled" aria-disabled="true">
+          {{ ui.icon('bell', 17) }} Texts soon
         </span>
       </div>
-      <p class="result-address">
-        {{ ui.icon('map-pin', 16) }} <span id="result-address"></span>
-      </p>
+
+      <div class="notify-panel is-active" id="notify-panel-email" data-notify-panel="email" role="tabpanel" aria-labelledby="notify-tab-email">
+        <p class="notify-panel__copy">
+          We'll email you the night before each sweep, and a nudge the morning of. That's it.
+        </p>
+        <form id="subscribe-form" autocomplete="off">
+          <input type="hidden" id="ward" name="ward" />
+          <input type="hidden" id="section" name="section" />
+
+          <!-- Honeypot: hidden from humans, bots tend to fill it. -->
+          <div class="hp" aria-hidden="true">
+            <label for="website">Website</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="field" id="email-field">
+            <label class="field__label" for="email">Email address</label>
+            <div class="field__control">
+              {{ ui.icon('mail', 18) }}
+              <input id="email" name="email" type="email" placeholder="you@email.com" required />
+            </div>
+            <p class="field__hint" id="email-error" hidden></p>
+          </div>
+
+          {% if turnstile_site_key %}
+          <div
+            class="cf-turnstile"
+            data-sitekey="{{ turnstile_site_key }}"
+            data-callback="onTurnstile"
+            data-appearance="interaction-only"
+            data-theme="light"
+            data-size="flexible"
+          ></div>
+          {% endif %}
+
+          <button type="submit" class="btn btn--primary btn--full notify-card__submit">Start my sweep alerts</button>
+        </form>
+        <p class="fine-print">
+          Free, no account. We never share your email or send anything but sweeping reminders.
+        </p>
+      </div>
+
+      <div class="notify-panel" id="notify-panel-ics" data-notify-panel="ics" role="tabpanel" aria-labelledby="notify-tab-ics" hidden>
+        <p class="notify-panel__copy">
+          Prefer your calendar? Download the upcoming sweep dates as an `.ics` file and set your own reminders.
+        </p>
+        <button type="button" class="btn btn--secondary btn--full" id="download-ics">
+          {{ ui.icon('calendar', 18) }} <span id="download-ics-label">Download .ics</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card result-card schedule-card">
       <div class="banner banner--protected result-banner">
         {{ ui.icon('check-circle', 22) }}
         <div>
-          <div class="banner__title">You found the right ward.</div>
-          <div class="banner__body">Next step: get the night-before nudge and stop reading wet paper signs.</div>
+          <div class="banner__title">You found your sweep zone.</div>
+          <div class="banner__body">Next step: get alerts before these sweeps turn into tickets.</div>
         </div>
       </div>
       <div class="divider"></div>
@@ -71,66 +158,7 @@
       <p id="result-no-dates" class="muted" hidden style="font-size: 14px">
         No sweeps are scheduled right now. We'll email you as soon as new dates post.
       </p>
-      <div class="result-card__actions">
-        <button type="button" class="btn btn--primary btn--lg btn--full" id="to-email">
-          <span id="to-email-label">Get email alerts</span> {{ ui.icon('arrow-right', 18) }}
-        </button>
-      </div>
     </div>
-  </div>
-</section>
-
-<!-- ============ VIEW: Email ============ -->
-<section id="view-email" class="container-narrow" data-view hidden style="padding-top: 56px">
-  <a class="back-link" data-go="result">{{ ui.icon('arrow-left', 16) }} Back to schedule</a>
-  <div class="card" style="padding: 32px; margin-top: 18px">
-    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 18px">
-      <span class="ward-badge">
-        {{ ui.star(16, 'var(--sky-500)') }}
-        <span class="ward-badge__label"><span id="email-ward-num">Ward</span></span>
-      </span>
-    </div>
-    <h1 class="display-h1">Where should we send your alerts?</h1>
-    <p class="lede">
-      You'll get an email the night before each sweep, and a nudge the morning of. That's it.
-    </p>
-    <form id="subscribe-form" autocomplete="off">
-      <input type="hidden" id="ward" name="ward" />
-      <input type="hidden" id="section" name="section" />
-
-      <!-- Honeypot: hidden from humans, bots tend to fill it. -->
-      <div class="hp" aria-hidden="true">
-        <label for="website">Website</label>
-        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
-      </div>
-
-      <div class="field field--lg" id="email-field">
-        <label class="field__label" for="email">Email address</label>
-        <div class="field__control">
-          {{ ui.icon('mail', 18) }}
-          <input id="email" name="email" type="email" placeholder="you@email.com" required />
-        </div>
-        <p class="field__hint" id="email-error" hidden></p>
-      </div>
-
-      {% if turnstile_site_key %}
-      <div
-        class="cf-turnstile"
-        data-sitekey="{{ turnstile_site_key }}"
-        data-callback="onTurnstile"
-        data-appearance="interaction-only"
-        data-theme="light"
-        data-size="flexible"
-      ></div>
-      {% endif %}
-
-      <div style="margin-top: 20px">
-        <button type="submit" class="btn btn--primary btn--lg btn--full">Start my sweep alerts</button>
-      </div>
-    </form>
-    <p class="fine-print">
-      Free, no account. We never share your email or send anything but sweeping reminders.
-    </p>
   </div>
 </section>
 

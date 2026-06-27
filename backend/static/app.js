@@ -27,10 +27,8 @@
     });
   });
 
-  // Header nav. "Find my ward" is a real link to /find now. Only intercept
-  // "How it works" when its target is on the current page so we can
-  // smooth-scroll instead of letting the browser jump; otherwise follow the
-  // href ("/#how-it-works") to the landing page.
+  // Header nav. Only intercept "How it works" if a page still provides that
+  // anchor; otherwise normal links handle navigation.
   const navHow = document.getElementById("nav-how");
   if (navHow) {
     navHow.addEventListener("click", function (e) {
@@ -329,6 +327,11 @@
   const toEmail = document.getElementById("to-email");
   const toEmailLabel = document.getElementById("to-email-label");
   const emailWardNum = document.getElementById("email-ward-num");
+  const notifyCard = document.getElementById("notify-card");
+  const notifyTabs = document.querySelectorAll("[data-notify-tab]");
+  const notifyPanels = document.querySelectorAll("[data-notify-panel]");
+  const downloadIcs = document.getElementById("download-ics");
+  const downloadIcsLabel = document.getElementById("download-ics-label");
   const wardInput = document.getElementById("ward");
   const sectionInput = document.getElementById("section");
   const subscribeForm = document.getElementById("subscribe-form");
@@ -338,6 +341,101 @@
   const inboxWaiting = document.getElementById("inbox-waiting");
   const inboxContinue = document.getElementById("inbox-continue");
   const inboxContinueLink = document.getElementById("inbox-continue-link");
+  let currentResult = null;
+  let currentDates = [];
+
+  function activateNotifyTab(name) {
+    notifyTabs.forEach(function (tab) {
+      const active = tab.getAttribute("data-notify-tab") === name;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    notifyPanels.forEach(function (panel) {
+      const active = panel.getAttribute("data-notify-panel") === name;
+      panel.classList.toggle("is-active", active);
+      panel.hidden = !active;
+    });
+  }
+
+  notifyTabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      activateNotifyTab(tab.getAttribute("data-notify-tab"));
+    });
+  });
+
+  function compactDate(iso) {
+    return (iso || "").replace(/-/g, "");
+  }
+
+  function nextCompactDate(iso) {
+    const parts = (iso || "").split("-");
+    if (parts.length !== 3) return "";
+    const dt = new Date(+parts[0], +parts[1] - 1, +parts[2] + 1);
+    const y = String(dt.getFullYear());
+    const m = String(dt.getMonth() + 1).padStart(2, "0");
+    const d = String(dt.getDate()).padStart(2, "0");
+    return y + m + d;
+  }
+
+  function escapeIcsText(value) {
+    return String(value || "")
+      .replace(/\\/g, "\\\\")
+      .replace(/;/g, "\\;")
+      .replace(/,/g, "\\,")
+      .replace(/\r?\n/g, "\\n");
+  }
+
+  function downloadCalendarFile() {
+    if (!currentDates.length || !currentResult) return;
+    const wardLabel = "Ward " + currentResult.ward;
+    const address = currentResult.matched_address || "Your Chicago address";
+    const now = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+    const lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Sweep Dreams//Street Sweeping//EN",
+      "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH",
+      "X-WR-CALNAME:Sweep Dreams " + escapeIcsText(wardLabel),
+    ];
+    currentDates.forEach(function (d, i) {
+      const start = compactDate(d.iso);
+      const end = nextCompactDate(d.iso);
+      if (!start || !end) return;
+      lines.push(
+        "BEGIN:VEVENT",
+        "UID:sweepdreams-" + wardLabel.toLowerCase().replace(/\s+/g, "-") + "-" + start + "-" + i + "@sweepdreams.local",
+        "DTSTAMP:" + now,
+        "DTSTART;VALUE=DATE:" + start,
+        "DTEND;VALUE=DATE:" + end,
+        "SUMMARY:" + escapeIcsText("Street sweeping in " + wardLabel),
+        "DESCRIPTION:" + escapeIcsText("Move the car near " + address + ". Sweep Dreams has your back."),
+        "END:VEVENT"
+      );
+    });
+    lines.push("END:VCALENDAR");
+
+    const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "sweep-dreams-" + wardLabel.toLowerCase().replace(/\s+/g, "-") + ".ics";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  if (downloadIcs) {
+    downloadIcs.addEventListener("click", downloadCalendarFile);
+  }
+
+  function updateCalendarDownload() {
+    if (!downloadIcs || !downloadIcsLabel) return;
+    const count = currentDates.length;
+    downloadIcs.disabled = count === 0;
+    downloadIcsLabel.textContent = count ? "Download " + count + " sweep dates" : "No dates to download yet";
+  }
 
   // --- wait for the email confirmation click, then advance to the payoff ---
   let statusPollTimer = null;
@@ -553,9 +651,7 @@
     return li;
   }
 
-  // On the landing page the search form is a plain GET form that navigates to
-  // /find. The live search/result flow only runs on /find, where the result
-  // view exists.
+  // The live search/result flow only runs when the result view exists.
   const isFindFlow = !!document.getElementById("view-result");
 
   if (searchForm && isFindFlow) {
@@ -573,17 +669,21 @@
         return;
       }
 
+      currentResult = data;
+      currentDates = data.upcoming_dates || [];
+      updateCalendarDownload();
+
       const wardLabel = "Ward " + data.ward;
       if (resultWardNum) resultWardNum.textContent = wardLabel;
       if (resultMapLabel) resultMapLabel.textContent = wardLabel;
       if (emailWardNum) emailWardNum.textContent = wardLabel;
-      if (toEmailLabel) toEmailLabel.textContent = "Get email alerts for " + wardLabel;
+      if (toEmailLabel) toEmailLabel.textContent = "Get alerts before sweeps in " + wardLabel;
       if (resultAddress) resultAddress.textContent = data.matched_address || "";
       if (wardInput) wardInput.value = data.ward;
       if (sectionInput) sectionInput.value = data.section;
 
       resultDates.innerHTML = "";
-      const dates = data.upcoming_dates || [];
+      const dates = currentDates;
       if (dates.length) {
         hide(resultNoDates);
         dates.forEach(function (d, i) {
@@ -608,8 +708,8 @@
       }
     });
 
-    // Arriving from the landing page (/find?q=...): prefill and run the search,
-    // then drop the address from the URL so it isn't shareable or persisted.
+    // Prefill from ?q=..., then drop the address from the URL so it isn't
+    // shareable or persisted.
     const initialQuery = new URLSearchParams(window.location.search).get("q");
     if (initialQuery && addressInput) {
       addressInput.value = initialQuery.trim();
@@ -621,9 +721,10 @@
 
   if (toEmail) {
     toEmail.addEventListener("click", function () {
-      showView("email");
+      activateNotifyTab("email");
+      if (notifyCard) notifyCard.scrollIntoView({ behavior: "smooth", block: "start" });
       const el = document.getElementById("email");
-      if (el) el.focus();
+      if (el) setTimeout(function () { el.focus(); }, 260);
     });
   }
 

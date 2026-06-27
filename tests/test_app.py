@@ -12,16 +12,18 @@ def test_healthz(client):
 def test_index_renders(client):
     resp = client.get("/")
     assert resp.status_code == 200
-    assert b"Find my ward" in resp.data
+    assert b"Get street sweeping alerts before the ticket." in resp.data
+    assert b'id="view-result"' in resp.data
 
 
-def test_index_links_to_find(client):
+def test_header_uses_slice_ticket_cta(client):
     resp = client.get("/")
     assert resp.status_code == 200
-    # The landing page should route into the dedicated find page, not run the
-    # search/result/email flow inline.
-    assert b"/find" in resp.data
-    assert b'id="view-result"' not in resp.data
+    assert b'id="nav-find"' not in resp.data
+    assert b'id="nav-slice"' in resp.data
+    assert b'class="ticket-nav"' in resp.data
+    assert b"Slice a Ticket" in resp.data
+    assert b'href="/slice-ticket"' in resp.data
 
 
 def test_find_renders(client):
@@ -32,6 +34,14 @@ def test_find_renders(client):
     assert b'id="search-form"' in resp.data
     assert b'id="view-result"' in resp.data
     assert b'id="subscribe-form"' in resp.data
+
+
+def test_slice_ticket_renders(client):
+    resp = client.get("/slice-ticket")
+    assert resp.status_code == 200
+    assert b"Slice the ticket" in resp.data
+    assert b"data-slice-stage" in resp.data
+    assert b"slice-ticket.js" in resp.data
 
 
 def test_search_empty_address_400(client):

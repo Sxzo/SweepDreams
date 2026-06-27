@@ -45,7 +45,7 @@
     var map = L.map(el, {
       zoomControl: interactive,
       attributionControl: false,
-      scrollWheelZoom: false,
+      scrollWheelZoom: interactive,
       dragging: interactive,
       doubleClickZoom: interactive,
       boxZoom: interactive,
