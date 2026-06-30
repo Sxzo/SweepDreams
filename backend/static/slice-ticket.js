@@ -11,6 +11,32 @@
   const ctx = canvas ? canvas.getContext("2d") : null;
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const MIN_SLICES = 3;
+  const completionMessages = [
+    {
+      title: "Nice cut.",
+      body: "$60.00 never stood a chance.",
+    },
+    {
+      title: "Ticket, handled.",
+      body: "The notice has left the ward.",
+    },
+    {
+      title: "Clean getaway.",
+      body: "Your wallet remains unswept.",
+    },
+    {
+      title: "Paperwork confetti.",
+      body: "Chicago bureaucracy, reduced to scraps.",
+    },
+    {
+      title: "No fine today.",
+      body: "A tiny civic victory.",
+    },
+    {
+      title: "That'll do.",
+      body: "The curb owes you one.",
+    },
+  ];
 
   let pointerId = null;
   let trail = [];
@@ -19,6 +45,7 @@
   let sliceArmed = true;
   let pieces = [];
   let originalTicketHTML = ticketWrap ? ticketWrap.innerHTML : "";
+  let lastMessageIndex = -1;
 
   function localPoint(event) {
     const rect = stage.getBoundingClientRect();
@@ -337,6 +364,22 @@
     }
   }
 
+  function setCompletionMessage() {
+    if (!message || !completionMessages.length) return;
+
+    let nextIndex = Math.floor(Math.random() * completionMessages.length);
+    if (completionMessages.length > 1 && nextIndex === lastMessageIndex) {
+      nextIndex = (nextIndex + 1) % completionMessages.length;
+    }
+    lastMessageIndex = nextIndex;
+
+    const nextMessage = completionMessages[nextIndex];
+    const title = message.querySelector("strong");
+    const body = message.querySelector("span");
+    if (title) title.textContent = nextMessage.title;
+    if (body) body.textContent = nextMessage.body;
+  }
+
   function addCutMark(a, b) {
     const ticketRect = ticketRectInStage();
     const midX = (a.x + b.x) / 2;
@@ -386,7 +429,10 @@
 
     renderPieces(pieces, a, b, true);
     burstConfetti({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-    if (message) message.classList.add("is-visible");
+    if (message) {
+      setCompletionMessage();
+      message.classList.add("is-visible");
+    }
   }
 
   function onPointerDown(event) {

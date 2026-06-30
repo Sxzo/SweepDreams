@@ -22,7 +22,7 @@ def test_header_uses_slice_ticket_cta(client):
     assert b'id="nav-find"' not in resp.data
     assert b'id="nav-slice"' in resp.data
     assert b'class="ticket-nav"' in resp.data
-    assert b"Slice a Ticket" in resp.data
+    assert b"Slice a ticket" in resp.data
     assert b'href="/slice-ticket"' in resp.data
 
 

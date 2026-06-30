@@ -250,6 +250,11 @@ h3 {
   box-shadow: 0 10px 24px rgba(14, 34, 56, 0.17);
   transform: translateY(-1px) rotate(1deg);
 }
+.logo-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-900);
+}
 .ticket-nav::before,
 .ticket-nav::after {
   content: "";
@@ -917,6 +922,20 @@ a.btn--ghost:hover {
   min-width: 150px;
   padding: 0 22px;
   border-radius: var(--radius-pill);
+}
+.find-manage-link {
+  margin: 12px 0 0;
+  font: 600 14px/1.35 var(--font-sans);
+  color: var(--ink-400);
+}
+.find-manage-link a {
+  color: var(--sky-700);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.find-manage-link a:hover {
+  color: var(--ink-900);
 }
 .field__hint.field--error {
   color: var(--red-500);
@@ -2137,6 +2156,11 @@ a.btn--ghost:hover {
   .find-main {
     padding-top: 32px;
   }
+  .find-lookup > .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
   .find-title {
     font-size: 42px;
   }
@@ -2169,6 +2193,16 @@ a.btn--ghost:hover {
     align-items: flex-start;
     flex-direction: column;
   }
+  .site-header__inner {
+    height: 64px;
+    padding: 0 var(--space-4);
+  }
+  .logo {
+    gap: 8px;
+  }
+  .logo__text {
+    font-size: 20px !important;
+  }
   .site-nav {
     gap: 10px;
   }
@@ -2179,6 +2213,10 @@ a.btn--ghost:hover {
     width: 96px;
     height: 34px;
     font-size: 0;
+    transform: translateY(-1px) rotate(-1.5deg);
+  }
+  .site-nav .ticket-nav:hover {
+    transform: translateY(-2px) rotate(1deg);
   }
   .ticket-nav__band {
     padding: 0 6px 0 9px;

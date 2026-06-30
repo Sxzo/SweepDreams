@@ -29,6 +29,9 @@
         Find my ward {{ ui.icon('arrow-right', 18) }}
       </button>
     </form>
+    <p class="find-manage-link">
+      Already signed up? <a href="{{ url_for('manage') }}">Manage alerts</a>
+    </p>
     <p id="search-error" class="field__hint field--error" hidden></p>
     <div class="find-trust">
       <span class="badge badge--protected"><span class="badge__dot"></span>Free forever</span>
