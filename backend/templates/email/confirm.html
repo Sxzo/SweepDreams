@@ -1,24 +1,39 @@
-<!DOCTYPE html>
-<html lang="en">
-  <body style="font-family: Arial, sans-serif; line-height: 1.5; color: #222">
-    <h2>Confirm your SweepDreams reminders</h2>
-    <p>You asked to be reminded before street sweeping in <strong>{{ zone }}</strong>.</p>
-    <p>Click below to confirm and start getting reminders the evening before each sweep:</p>
-    <p>
-      <a
-        href="{{ confirm_url }}"
-        style="background: #eb6900; color: #fff; padding: 12px 20px; text-decoration: none; border-radius: 6px; display: inline-block"
-        >Confirm my reminders</a
-      >
-    </p>
-    <p style="color: #777; font-size: 13px">
-      If you didn't request this, you can ignore this email and you'll never hear from us again.
-    </p>
-    <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0" />
-    <p style="color: #999; font-size: 12px">
-      Chicago street-sweeping reminders from sweepdreams.org.
-      <a href="{{ unsubscribe_url }}">Unsubscribe</a>.<br />
-      {{ sender_address }}
-    </p>
-  </body>
-</html>
+{% extends "_layout.html" %}
+{% import "_macros.html" as ui %}
+
+{% block title %}Confirm your Sweep Dreams reminders{% endblock %}
+{% block preheader %}One tap and we'll watch the calendar for you.{% endblock %}
+
+{% block content %}
+<p style="margin: 0 0 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #1c8ec0;">
+  Chicago street sweeping
+</p>
+<h1 style="margin: 0 0 16px; font-family: 'Hanken Grotesk', Helvetica, Arial, sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: #0e2238;">
+  Confirm your reminders
+</h1>
+<p style="margin: 0 0 12px; font-size: 16px; line-height: 1.55; color: #44515f;">
+  You asked to be reminded before street sweeping in
+  <strong style="color: #0e2238;">{{ zone }}</strong>.
+</p>
+<p style="margin: 0 0 24px; font-size: 16px; line-height: 1.55; color: #44515f;">
+  One tap and we'll watch the calendar for you. The night before each sweep, you'll get a quiet
+  nudge &mdash; move the car, go back to bed.
+</p>
+
+{{ ui.button(confirm_url, "Confirm my reminders", "primary") }}
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 28px;">
+  <tr>
+    <td style="border-top: 1px solid #e6edf3; padding-top: 24px;">
+      <p style="margin: 0 0 12px; font-size: 14px; line-height: 1.55; color: #6b7c8f;">
+        Here's what you're signing up to keep:
+      </p>
+      {{ ui.ticket_stub("protected", zone) }}
+    </td>
+  </tr>
+</table>
+
+<p style="margin: 24px 0 0; font-size: 13px; line-height: 1.55; color: #6b7c8f;">
+  If you didn't request this, ignore this email and you'll never hear from us again.
+</p>
+{% endblock %}

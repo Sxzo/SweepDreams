@@ -33,6 +33,14 @@ _jinja.filters["format_date"] = format_date
 
 
 def _render(template: str, **context) -> str:
+    """Render an email template, always injecting shared branding context.
+
+    ``public_base_url`` is needed for absolute asset URLs (logo) and links so
+    images and brand resources resolve in mail clients.
+    """
+    settings = get_settings()
+    context.setdefault("public_base_url", settings.public_base_url)
+    context.setdefault("sender_address", settings.email_sender_address)
     return _jinja.get_template(template).render(**context)
 
 
@@ -87,7 +95,6 @@ def send_confirmation_email(
         zone=zone_label(ward, section),
         confirm_url=confirm_url,
         unsubscribe_url=unsubscribe_url,
-        sender_address=get_settings().email_sender_address,
     )
     return send_email(
         to, "Confirm your SweepDreams reminders", html, _unsubscribe_headers(unsubscribe_url)
@@ -102,7 +109,6 @@ def send_zone_changed_email(
         zone=zone_label(ward, section),
         manage_url=manage_url,
         unsubscribe_url=unsubscribe_url,
-        sender_address=get_settings().email_sender_address,
     )
     return send_email(
         to, "Your SweepDreams zone was updated", html, _unsubscribe_headers(unsubscribe_url)
@@ -114,7 +120,6 @@ def send_manage_link_email(to: str, manage_url: str, unsubscribe_url: str) -> bo
         "manage_link.html",
         manage_url=manage_url,
         unsubscribe_url=unsubscribe_url,
-        sender_address=get_settings().email_sender_address,
     )
     return send_email(
         to, "Your SweepDreams manage link", html, _unsubscribe_headers(unsubscribe_url)
@@ -130,7 +135,6 @@ def send_reminder_email(
         sweep_date=sweep_date,
         manage_url=manage_url,
         unsubscribe_url=unsubscribe_url,
-        sender_address=get_settings().email_sender_address,
     )
     subject = f"Move your car: street sweeping {format_date(sweep_date)}"
     return send_email(to, subject, html, _unsubscribe_headers(unsubscribe_url))

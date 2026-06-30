@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sweep Dreams — Logo redesign explorations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink-900:#0E2238; --ink-700:#23415d; --ink-400:#6b829a;
+    --ink-200:#c9d6e2; --ink-100:#e4ecf3;
+    --cloud-100:#F4F8FB; --white:#fff;
+    --sky-300:#7fd0f0; --sky-400:#41B6E6; --sky-600:#1f8dc0;
+    --green-500:#1F8A5B; --gold:#F4C44A;
+    --ticket-orange:#E8531C; --ticket-paper:#fdf6ee;
+    --red-500:#BA0C2F;
+    --font-sans:'Hanken Grotesk',system-ui,sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+    --shadow-sm:0 1px 2px rgba(14,34,56,.06),0 2px 8px rgba(14,34,56,.06);
+    --shadow-md:0 8px 24px rgba(14,34,56,.10);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cloud-100);color:var(--ink-900);font-family:var(--font-sans);-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1140px;margin:0 auto;padding:56px 24px 96px;}
+  .eyebrow{font-family:var(--font-mono);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--sky-600);margin:0 0 12px;}
+  h1{font-size:44px;font-weight:800;letter-spacing:-0.03em;margin:0 0 12px;}
+  .lede{font-size:18px;line-height:1.55;color:var(--ink-700);max-width:680px;margin:0 0 8px;}
+  .grid{display:grid;grid-template-columns:1fr;gap:28px;margin-top:48px;}
+  .concept{background:var(--white);border:1px solid var(--ink-100);border-radius:20px;box-shadow:var(--shadow-sm);overflow:hidden;}
+  .concept__head{display:flex;align-items:baseline;gap:14px;padding:24px 28px 0;flex-wrap:wrap;}
+  .tag{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--white);background:var(--ink-900);border-radius:999px;padding:5px 11px;}
+  .concept h2{font-size:24px;font-weight:800;letter-spacing:-0.02em;margin:0;}
+  .concept__note{padding:6px 28px 0;color:var(--ink-700);font-size:15px;line-height:1.55;max-width:760px;}
+  .specimens{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;padding:24px 28px 28px;}
+  @media (max-width:720px){.specimens{grid-template-columns:1fr;}}
+  .pane{border:1px solid var(--ink-100);border-radius:14px;padding:26px;display:flex;align-items:center;gap:18px;min-height:118px;}
+  .pane--light{background:var(--cloud-100);}
+  .pane--night{background:var(--ink-900);}
+  .pane--small{justify-content:flex-start;gap:22px;flex-wrap:wrap;}
+  .pane__label{position:absolute;}
+  .row{display:flex;flex-direction:column;gap:14px;}
+  .meta{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-400);padding:0 28px 4px;}
+  .favicon{width:40px;height:40px;border-radius:9px;background:var(--white);border:1px solid var(--ink-100);display:flex;align-items:center;justify-content:center;}
+  .favicon.dark{background:var(--ink-900);border-color:transparent;}
+  .wordmark{font-weight:800;letter-spacing:-0.03em;line-height:1;font-size:30px;}
+  .wordmark .accent{color:var(--sky-400);}
+  .wordmark.on-night{color:var(--white);}
+  .stack{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;}
+  .verdict{margin-top:56px;background:var(--white);border:1px solid var(--ink-100);border-radius:20px;padding:28px 30px;box-shadow:var(--shadow-sm);}
+  .verdict h3{margin:0 0 14px;font-size:20px;font-weight:800;letter-spacing:-0.02em;}
+  .verdict ul{margin:0;padding-left:20px;color:var(--ink-700);line-height:1.6;}
+  .verdict li{margin-bottom:8px;}
+  .verdict b{color:var(--ink-900);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Sweep Dreams · Brand exploration</p>
+  <h1>Logo redesign — three directions</h1>
+  <p class="lede">Each keeps the Chicago six-pointed star, the Hanken Grotesk wordmark, and the navy + sky palette. They differ in <b>what the star says</b>: sleep, the sweep route, or the ticket itself. Every concept is shown as a lockup, glyph-only, reversed on navy, and at favicon size.</p>
+
+  <div class="grid">
+
+    <!-- ===================== CONCEPT A ===================== -->
+    <section class="concept">
+      <div class="concept__head">
+        <span class="tag">Direction A</span>
+        <h2>Goodnight star</h2>
+      </div>
+      <p class="concept__note">A crescent moon cradles the star, leaning into the "Dreams" half of the name — the calm, you-can-go-back-to-sleep promise. The star stays the hero; the crescent is quiet negative space. Warmest, most consumer-friendly of the three.</p>
+      <div class="specimens">
+        <div class="pane pane--light">
+          <!-- lockup -->
+          <svg width="58" height="58" viewBox="0 0 100 100" aria-label="Sweep Dreams">
+            <path d="M50 6 a44 44 0 1 0 30 76 a36 36 0 1 1 -30 -76 Z" fill="var(--ink-900)"/>
+            <path d="M70 30 L75.5 44.5 L90.8 42 L80 54 L90.8 66 L75.5 63.5 L70 78 L64.5 63.5 L49.2 66 L60 54 L49.2 42 L64.5 44.5 Z" fill="var(--sky-400)"/>
+          </svg>
+          <span class="wordmark">Sweep <span class="accent">Dreams</span></span>
+        </div>
+        <div class="pane pane--night">
+          <svg width="46" height="46" viewBox="0 0 100 100" aria-label="Sweep Dreams">
+            <path d="M50 6 a44 44 0 1 0 30 76 a36 36 0 1 1 -30 -76 Z" fill="#16314a"/>
+            <path d="M70 30 L75.5 44.5 L90.8 42 L80 54 L90.8 66 L75.5 63.5 L70 78 L64.5 63.5 L49.2 66 L60 54 L49.2 42 L64.5 44.5 Z" fill="var(--sky-300)"/>
+          </svg>
+          <span class="wordmark on-night">Sweep <span class="accent">Dreams</span></span>
+        </div>
+      </div>
+      <p class="meta">Glyph · reversed · favicon</p>
+      <div class="specimens" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="pane pane--light pane--small">
+          <svg width="64" height="64" viewBox="0 0 100 100"><path d="M50 6 a44 44 0 1 0 30 76 a36 36 0 1 1 -30 -76 Z" fill="var(--ink-900)"/><path d="M70 30 L75.5 44.5 L90.8 42 L80 54 L90.8 66 L75.5 63.5 L70 78 L64.5 63.5 L49.2 66 L60 54 L49.2 42 L64.5 44.5 Z" fill="var(--sky-400)"/></svg>
+        </div>
+        <div class="pane pane--night pane--small">
+          <svg width="64" height="64" viewBox="0 0 100 100"><path d="M50 6 a44 44 0 1 0 30 76 a36 36 0 1 1 -30 -76 Z" fill="#16314a"/><path d="M70 30 L75.5 44.5 L90.8 42 L80 54 L90.8 66 L75.5 63.5 L70 78 L64.5 63.5 L49.2 66 L60 54 L49.2 42 L64.5 44.5 Z" fill="var(--sky-300)"/></svg>
+        </div>
+        <div class="pane pane--light pane--small">
+          <span class="favicon"><svg width="26" height="26" viewBox="0 0 100 100"><path d="M50 6 a44 44 0 1 0 30 76 a36 36 0 1 1 -30 -76 Z" fill="var(--ink-900)"/><path d="M70 30 L75.5 44.5 L90.8 42 L80 54 L90.8 66 L75.5 63.5 L70 78 L64.5 63.5 L49.2 66 L60 54 L49.2 42 L64.5 44.5 Z" fill="var(--sky-400)"/></svg></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CONCEPT B ===================== -->
+    <section class="concept">
+      <div class="concept__head">
+        <span class="tag">Direction B</span>
+        <h2>Sweep route</h2>
+      </div>
+      <p class="concept__note">The star sits like a location pin above a single dashed sweep arc — the same dashed route language as the ward map. Most "civic / utility," reads as wayfinding. The dash is the only motion element and could animate subtly on load.</p>
+      <div class="specimens">
+        <div class="pane pane--light">
+          <svg width="60" height="60" viewBox="0 0 100 100" aria-label="Sweep Dreams">
+            <path d="M50 4 L60 30 L88 25.5 L69 47 L88 68.5 L60 64 L50 90" fill="none" stroke="none"/>
+            <path d="M50 6 L59 30.5 L85 26.5 L67.5 45.5 L85 64.5 L59 60.5 L50 85 L41 60.5 L15 64.5 L32.5 45.5 L15 26.5 L41 30.5 Z" fill="var(--sky-400)"/>
+            <path d="M12 84 Q50 66 88 84" fill="none" stroke="var(--ink-900)" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 11"/>
+          </svg>
+          <span class="wordmark">Sweep <span class="accent">Dreams</span></span>
+        </div>
+        <div class="pane pane--night">
+          <svg width="48" height="48" viewBox="0 0 100 100" aria-label="Sweep Dreams">
+            <path d="M50 6 L59 30.5 L85 26.5 L67.5 45.5 L85 64.5 L59 60.5 L50 85 L41 60.5 L15 64.5 L32.5 45.5 L15 26.5 L41 30.5 Z" fill="var(--sky-300)"/>
+            <path d="M12 84 Q50 66 88 84" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 11"/>
+          </svg>
+          <span class="wordmark on-night">Sweep <span class="accent">Dreams</span></span>
+        </div>
+      </div>
+      <p class="meta">Glyph · reversed · favicon</p>
+      <div class="specimens" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="pane pane--light pane--small">
+          <svg width="64" height="64" viewBox="0 0 100 100"><path d="M50 6 L59 30.5 L85 26.5 L67.5 45.5 L85 64.5 L59 60.5 L50 85 L41 60.5 L15 64.5 L32.5 45.5 L15 26.5 L41 30.5 Z" fill="var(--sky-400)"/><path d="M12 84 Q50 66 88 84" fill="none" stroke="var(--ink-900)" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 11"/></svg>
+        </div>
+        <div class="pane pane--night pane--small">
+          <svg width="64" height="64" viewBox="0 0 100 100"><path d="M50 6 L59 30.5 L85 26.5 L67.5 45.5 L85 64.5 L59 60.5 L50 85 L41 60.5 L15 64.5 L32.5 45.5 L15 26.5 L41 30.5 Z" fill="var(--sky-300)"/><path d="M12 84 Q50 66 88 84" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 11"/></svg>
+        </div>
+        <div class="pane pane--light pane--small">
+          <span class="favicon"><svg width="28" height="28" viewBox="0 0 100 100"><path d="M50 6 L59 30.5 L85 26.5 L67.5 45.5 L85 64.5 L59 60.5 L50 85 L41 60.5 L15 64.5 L32.5 45.5 L15 26.5 L41 30.5 Z" fill="var(--sky-400)"/><path d="M12 84 Q50 66 88 84" fill="none" stroke="var(--ink-900)" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 12"/></svg></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== CONCEPT C ===================== -->
+    <section class="concept">
+      <div class="concept__head">
+        <span class="tag">Direction C</span>
+        <h2>Ticket stub</h2>
+      </div>
+      <p class="concept__note">The signature motif, distilled: a rounded ticket stub with a perforation edge and the star punched through it. The one orange touch in the whole identity. Boldest and most ownable — but uses the brand's "rare" color, so best reserved for app icon / social avatar.</p>
+      <div class="specimens">
+        <div class="pane pane--light">
+          <svg width="60" height="60" viewBox="0 0 100 100" aria-label="Sweep Dreams">
+            <defs>
+              <mask id="starcut"><rect width="100" height="100" fill="#fff"/>
+                <path d="M50 22 L57 40.5 L76.5 37.5 L63 52 L76.5 66.5 L57 63.5 L50 82 L43 63.5 L23.5 66.5 L37 52 L23.5 37.5 L43 40.5 Z" fill="#000"/>
+              </mask>
+            </defs>
+            <rect x="14" y="10" width="72" height="80" rx="14" fill="var(--ticket-orange)" mask="url(#starcut)"/>
+            <g fill="var(--ticket-paper)">
+              <circle cx="14" cy="26" r="3.4"/><circle cx="14" cy="40" r="3.4"/><circle cx="14" cy="54" r="3.4"/><circle cx="14" cy="68" r="3.4"/><circle cx="14" cy="82" r="3.4"/>
+            </g>
+          </svg>
+          <span class="wordmark">Sweep <span class="accent">Dreams</span></span>
+        </div>
+        <div class="pane pane--night">
+          <svg width="48" height="48" viewBox="0 0 100 100" aria-label="Sweep Dreams">
+            <defs>
+              <mask id="starcut2"><rect width="100" height="100" fill="#fff"/>
+                <path d="M50 22 L57 40.5 L76.5 37.5 L63 52 L76.5 66.5 L57 63.5 L50 82 L43 63.5 L23.5 66.5 L37 52 L23.5 37.5 L43 40.5 Z" fill="#000"/>
+              </mask>
+            </defs>
+            <rect x="14" y="10" width="72" height="80" rx="14" fill="var(--ticket-orange)" mask="url(#starcut2)"/>
+            <g fill="var(--ink-900)">
+              <circle cx="14" cy="26" r="3.4"/><circle cx="14" cy="40" r="3.4"/><circle cx="14" cy="54" r="3.4"/><circle cx="14" cy="68" r="3.4"/><circle cx="14" cy="82" r="3.4"/>
+            </g>
+          </svg>
+          <span class="wordmark on-night">Sweep <span class="accent">Dreams</span></span>
+        </div>
+      </div>
+      <p class="meta">Glyph · reversed · favicon</p>
+      <div class="specimens" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="pane pane--light pane--small">
+          <svg width="64" height="64" viewBox="0 0 100 100"><defs><mask id="sc3"><rect width="100" height="100" fill="#fff"/><path d="M50 22 L57 40.5 L76.5 37.5 L63 52 L76.5 66.5 L57 63.5 L50 82 L43 63.5 L23.5 66.5 L37 52 L23.5 37.5 L43 40.5 Z" fill="#000"/></mask></defs><rect x="14" y="10" width="72" height="80" rx="14" fill="var(--ticket-orange)" mask="url(#sc3)"/><g fill="var(--cloud-100)"><circle cx="14" cy="26" r="3.4"/><circle cx="14" cy="40" r="3.4"/><circle cx="14" cy="54" r="3.4"/><circle cx="14" cy="68" r="3.4"/><circle cx="14" cy="82" r="3.4"/></g></svg>
+        </div>
+        <div class="pane pane--night pane--small">
+          <svg width="64" height="64" viewBox="0 0 100 100"><defs><mask id="sc4"><rect width="100" height="100" fill="#fff"/><path d="M50 22 L57 40.5 L76.5 37.5 L63 52 L76.5 66.5 L57 63.5 L50 82 L43 63.5 L23.5 66.5 L37 52 L23.5 37.5 L43 40.5 Z" fill="#000"/></mask></defs><rect x="14" y="10" width="72" height="80" rx="14" fill="var(--ticket-orange)" mask="url(#sc4)"/><g fill="var(--ink-900)"><circle cx="14" cy="26" r="3.4"/><circle cx="14" cy="40" r="3.4"/><circle cx="14" cy="54" r="3.4"/><circle cx="14" cy="68" r="3.4"/><circle cx="14" cy="82" r="3.4"/></g></svg>
+        </div>
+        <div class="pane pane--light pane--small">
+          <span class="favicon dark"><svg width="30" height="30" viewBox="0 0 100 100"><defs><mask id="sc5"><rect width="100" height="100" fill="#fff"/><path d="M50 22 L57 40.5 L76.5 37.5 L63 52 L76.5 66.5 L57 63.5 L50 82 L43 63.5 L23.5 66.5 L37 52 L23.5 37.5 L43 40.5 Z" fill="#000"/></mask></defs><rect x="14" y="10" width="72" height="80" rx="14" fill="var(--ticket-orange)" mask="url(#sc5)"/><g fill="var(--ink-900)"><circle cx="14" cy="26" r="3.4"/><circle cx="14" cy="40" r="3.4"/><circle cx="14" cy="54" r="3.4"/><circle cx="14" cy="68" r="3.4"/><circle cx="14" cy="82" r="3.4"/></g></svg></span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="verdict">
+    <h3>How to choose</h3>
+    <ul>
+      <li><b>A · Goodnight star</b> — safest evolution. Keeps the current glyph, adds the "sleep" idea. Best if you want warmth without changing brand recognition.</li>
+      <li><b>B · Sweep route</b> — most functional/civic; ties the logo to the map and the actual product. Best for a tool-first, utility identity.</li>
+      <li><b>C · Ticket stub</b> — boldest and most ownable, leans on the signature ticket motif. Uses orange (a "rare" color), so ideal as the app icon / avatar rather than the inline header lockup.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

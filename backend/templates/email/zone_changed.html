@@ -1,16 +1,26 @@
-<!DOCTYPE html>
-<html lang="en">
-  <body style="font-family: Arial, sans-serif; line-height: 1.5; color: #222">
-    <h2>Your SweepDreams zone was updated</h2>
-    <p>Your reminders now follow <strong>{{ zone }}</strong>.</p>
-    <p>
-      Didn't make this change? <a href="{{ manage_url }}">Review your reminders</a> right away.
-    </p>
-    <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0" />
-    <p style="color: #999; font-size: 12px">
-      Chicago street-sweeping reminders from sweepdreams.org.
-      <a href="{{ unsubscribe_url }}">Unsubscribe</a>.<br />
-      {{ sender_address }}
-    </p>
-  </body>
-</html>
+{% extends "_layout.html" %}
+{% import "_macros.html" as ui %}
+
+{% block title %}Your Sweep Dreams zone was updated{% endblock %}
+{% block preheader %}Your reminders now follow {{ zone }}.{% endblock %}
+
+{% block content %}
+<p style="margin: 0 0 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #1f8a5b;">
+  Updated &middot; You're covered
+</p>
+<h1 style="margin: 0 0 16px; font-family: 'Hanken Grotesk', Helvetica, Arial, sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: #0e2238;">
+  Your zone was updated
+</h1>
+<p style="margin: 0 0 24px; font-size: 16px; line-height: 1.55; color: #44515f;">
+  Your reminders now follow <strong style="color: #0e2238;">{{ zone }}</strong>. We'll keep watching
+  the calendar &mdash; nothing else for you to do.
+</p>
+
+{{ ui.button(manage_url, "Review your reminders", "primary") }}
+
+<p style="margin: 24px 0 0; font-size: 13px; line-height: 1.55; color: #6b7c8f;">
+  Didn't make this change?
+  <a href="{{ manage_url }}" style="color: #1c8ec0; text-decoration: underline;">Review your reminders</a>
+  right away.
+</p>
+{% endblock %}

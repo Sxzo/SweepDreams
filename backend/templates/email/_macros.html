@@ -1,0 +1,106 @@
+{#
+  Email-safe building blocks. Pure table + inline-style markup so the design
+  system survives Gmail/Outlook/Apple Mail (no CSS variables, no SVG).
+#}
+
+{% macro button(href, label, variant="primary") -%}
+  {%- if variant == "alert" -%}
+    {%- set bg = "#ba0c2f" -%}{%- set border = "#9c0a28" -%}
+  {%- else -%}
+    {%- set bg = "#0e2238" -%}{%- set border = "#0a1928" -%}
+  {%- endif -%}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 4px 0;">
+  <tr>
+    <td align="center" bgcolor="{{ bg }}" style="border-radius: 10px;">
+      <!--[if mso]>
+      <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ href }}" style="height:48px;v-text-anchor:middle;width:280px;" arcsize="21%" stroke="f" fillcolor="{{ bg }}">
+      <w:anchorlock/>
+      <center style="color:#ffffff;font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;">{{ label }}</center>
+      </v:roundrect>
+      <![endif]-->
+      <!--[if !mso]><!-- -->
+      <a
+        href="{{ href }}"
+        style="display: inline-block; background-color: {{ bg }}; border: 1px solid {{ border }}; border-radius: 10px; color: #ffffff; font-family: 'Hanken Grotesk', Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; line-height: 1; padding: 16px 28px; text-decoration: none; mso-padding-alt: 0;"
+        >{{ label }}</a
+      >
+      <!--<![endif]-->
+    </td>
+  </tr>
+</table>
+{%- endmacro %}
+
+
+{% macro ticket_field(label, value) -%}
+<tr>
+  <td style="padding: 6px 0; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; letter-spacing: 0.06em; color: #8a8273; text-transform: uppercase; white-space: nowrap; width: 42%; vertical-align: top;">
+    {{ label }}
+  </td>
+  <td style="padding: 6px 0; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 14px; font-weight: 700; color: #1a1a1a; text-align: right; vertical-align: top;">
+    {{ value }}
+  </td>
+</tr>
+{%- endmacro %}
+
+
+{#
+  Parody ticket. variant="violation" = the dreaded orange notice ($60 due, red).
+  variant="protected" = the flip ($0.00, green, "move the car, go back to bed").
+#}
+{% macro ticket_stub(variant, zone, date, time_window=None) -%}
+  {%- if variant == "violation" -%}
+    {%- set band = "City of Chicago" -%}{%- set band_sub = "Violation Notice" -%}
+    {%- set due_label = "Due Now" -%}{%- set due_color = "#ba0c2f" -%}
+  {%- else -%}
+    {%- set band = "Sweep Dreams" -%}{%- set band_sub = "Non-Violation Notice" -%}
+    {%- set due_label = "Due Now" -%}{%- set due_color = "#1f8a5b" -%}
+  {%- endif -%}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 8px 0 4px;">
+  <tr>
+    <td>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 380px; border-radius: 12px; overflow: hidden; border: 1px solid #ece3cf;">
+        <!-- orange band -->
+        <tr>
+          <td bgcolor="#e8531c" style="background-color: #e8531c; padding: 14px 20px;">
+            <p style="margin: 0; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #ffe9de;">{{ band }}</p>
+            <p style="margin: 2px 0 0; font-family: 'Hanken Grotesk', Helvetica, Arial, sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: #ffffff;">{{ band_sub }}</p>
+          </td>
+        </tr>
+        <!-- paper body -->
+        <tr>
+          <td bgcolor="#fffdf8" style="background-color: #fffdf8; padding: 18px 20px 20px; border-top: 2px dashed #e8531c;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              {{ ticket_field("Zone Assignment", zone) }}
+              {%- if date %}
+              {{ ticket_field("Sweep Date", date) }}
+              {%- endif %}
+              {%- if time_window %}
+              {{ ticket_field("Time Window", time_window) }}
+              {%- endif %}
+              {{ ticket_field("Code", "Street Cleaning") }}
+            </table>
+            {%- if variant != "violation" %}
+            <p style="margin: 12px 0 0; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; letter-spacing: 0.04em; color: #1f8a5b;">*** Move the car, avoid the ticket</p>
+            {%- endif %}
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 14px; border-top: 1px solid #ece3cf;">
+              <tr>
+                <td style="padding-top: 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8273; vertical-align: bottom;">
+                  {{ due_label }}
+                </td>
+                <td style="padding-top: 12px; text-align: right; vertical-align: bottom;">
+                  {%- if variant == "violation" -%}
+                  <span style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 22px; font-weight: 700; color: {{ due_color }};">$60.00</span>
+                  {%- else -%}
+                  <span style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 14px; color: #b3ab98; text-decoration: line-through;">$60.00</span>
+                  <span style="font-family: 'JetBrains Mono', Consolas, monospace; font-size: 22px; font-weight: 700; color: {{ due_color }}; padding-left: 6px;">$0.00</span>
+                  {%- endif -%}
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+{%- endmacro %}

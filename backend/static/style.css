@@ -2083,7 +2083,7 @@ a.btn--ghost:hover {
     flex-direction: column;
   }
   .result-map-panel .ward-map {
-    height: auto;
+    height: 340px;
   }
   .slice-stage {
     min-height: 520px;

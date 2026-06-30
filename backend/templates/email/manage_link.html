@@ -1,23 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
-  <body style="font-family: Arial, sans-serif; line-height: 1.5; color: #222">
-    <h2>Manage your SweepDreams reminders</h2>
-    <p>Here's your private link to update your zone or unsubscribe:</p>
-    <p>
-      <a
-        href="{{ manage_url }}"
-        style="background: #0e2238; color: #fff; padding: 12px 20px; text-decoration: none; border-radius: 10px; display: inline-block"
-        >Manage my reminders</a
-      >
-    </p>
-    <p style="color: #777; font-size: 13px">
-      If you didn't request this, you can ignore this email — nothing changes.
-    </p>
-    <hr style="border: none; border-top: 1px solid #eee; margin: 24px 0" />
-    <p style="color: #999; font-size: 12px">
-      Chicago street-sweeping reminders from sweepdreams.org.
-      <a href="{{ unsubscribe_url }}">Unsubscribe</a>.<br />
-      {{ sender_address }}
-    </p>
-  </body>
-</html>
+{% extends "_layout.html" %}
+{% import "_macros.html" as ui %}
+
+{% block title %}Your Sweep Dreams manage link{% endblock %}
+{% block preheader %}Your private link to update your zone or unsubscribe.{% endblock %}
+
+{% block content %}
+<p style="margin: 0 0 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #1c8ec0;">
+  Your private link
+</p>
+<h1 style="margin: 0 0 16px; font-family: 'Hanken Grotesk', Helvetica, Arial, sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: #0e2238;">
+  Manage your reminders
+</h1>
+<p style="margin: 0 0 24px; font-size: 16px; line-height: 1.55; color: #44515f;">
+  Here's your private link to update your zone or unsubscribe. It's just for you &mdash; keep it
+  handy.
+</p>
+
+{{ ui.button(manage_url, "Manage my reminders", "primary") }}
+
+<p style="margin: 24px 0 0; font-size: 13px; line-height: 1.55; color: #6b7c8f;">
+  If you didn't request this, ignore this email &mdash; nothing changes.
+</p>
+{% endblock %}
