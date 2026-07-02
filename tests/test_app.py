@@ -1,3 +1,5 @@
+from datetime import date
+
 from backend.app import create_app
 from backend.services import zones
 from backend.services.geocode import GeocodeResult
@@ -74,6 +76,77 @@ def test_search_happy_path(client, monkeypatch):
     assert body["point"] == {"lat": 41.9, "lng": -87.6}
     assert body["geometry"]["type"] == "Polygon"
     assert body["bounds"] == [[0, 0], [1, 1]]
+
+
+def test_search_returns_full_season_dates_for_calendar(monkeypatch):
+    class FakeSettings:
+        secret_key = "test-secret-key-not-for-production"
+        turnstile_site_key = ""
+        public_base_url = "http://localhost:5000"
+        ratelimit_storage_uri = "memory://"
+        schedule_year = 2026
+        db_enabled = True
+
+        def validate(self, *, strict):
+            return None
+
+    monkeypatch.setattr("backend.app.get_settings", lambda: FakeSettings())
+    monkeypatch.setattr(
+        "backend.app.geocode_address",
+        lambda addr: GeocodeResult(lat=41.9, lng=-87.6, matched_address="123 Main St"),
+    )
+    monkeypatch.setattr(
+        "backend.app.find_zone",
+        lambda lat, lng: zones.Zone(ward="04", section="13"),
+    )
+    monkeypatch.setattr(
+        "backend.app.geometry_for",
+        lambda ward, section: {
+            "geometry": {"type": "Polygon", "coordinates": []},
+            "bounds": [[0, 0], [1, 1]],
+        },
+    )
+
+    monkeypatch.setattr(
+        "backend.app.db.upcoming_sweep_dates",
+        lambda ward, section: [
+            date(2026, 7, 2),
+            date(2026, 7, 16),
+            date(2026, 8, 6),
+            date(2026, 9, 3),
+        ],
+    )
+    monkeypatch.setattr(
+        "backend.app.db.season_sweep_dates",
+        lambda ward, section, year: [
+            date(2026, 4, 2),
+            date(2026, 7, 2),
+            date(2026, 7, 16),
+            date(2026, 8, 6),
+            date(2026, 9, 3),
+            date(2026, 10, 1),
+        ],
+    )
+
+    app = create_app(testing=True)
+    resp = app.test_client().post("/api/search", json={"address": "123 Main St"})
+
+    assert resp.status_code == 200
+    body = resp.get_json()
+    assert [d["iso"] for d in body["upcoming_dates"]] == [
+        "2026-07-02",
+        "2026-07-16",
+        "2026-08-06",
+        "2026-09-03",
+    ]
+    assert [d["iso"] for d in body["season_dates"]] == [
+        "2026-04-02",
+        "2026-07-02",
+        "2026-07-16",
+        "2026-08-06",
+        "2026-09-03",
+        "2026-10-01",
+    ]
 
 
 def test_zone_shape_requires_ward(client):

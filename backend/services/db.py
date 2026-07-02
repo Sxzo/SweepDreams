@@ -176,6 +176,23 @@ def upcoming_sweep_dates(ward: str, section: str, limit: int = 4) -> list[date]:
     return [date.fromisoformat(r["sweep_date"]) for r in (res.data or [])]
 
 
+def season_sweep_dates(ward: str, section: str, year: int) -> list[date]:
+    start = date(year, 1, 1).isoformat()
+    end = date(year, 12, 31).isoformat()
+    res = (
+        get_client()
+        .table("sweep_dates")
+        .select("sweep_date")
+        .eq("ward", normalize_ward(ward))
+        .eq("section", normalize_section(section))
+        .gte("sweep_date", start)
+        .lte("sweep_date", end)
+        .order("sweep_date")
+        .execute()
+    )
+    return [date.fromisoformat(r["sweep_date"]) for r in (res.data or [])]
+
+
 def sweep_dates_on(target: date) -> list[dict[str, Any]]:
     res = (
         get_client()

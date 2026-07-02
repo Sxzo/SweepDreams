@@ -127,6 +127,11 @@ def create_app(testing: bool = False) -> Flask:
             )
 
         dates = db.upcoming_sweep_dates(zone.ward, zone.section) if settings.db_enabled else []
+        season_dates = (
+            db.season_sweep_dates(zone.ward, zone.section, settings.schedule_year)
+            if settings.db_enabled
+            else []
+        )
         shape = geometry_for(zone.ward, zone.section)
         return jsonify(
             {
@@ -135,6 +140,7 @@ def create_app(testing: bool = False) -> Flask:
                 "zone_label": zone_label(zone.ward, zone.section),
                 "matched_address": result.matched_address,
                 "upcoming_dates": _serialize_dates(dates),
+                "season_dates": _serialize_dates(season_dates),
                 "point": {"lat": result.lat, "lng": result.lng},
                 "geometry": shape["geometry"] if shape else None,
                 "bounds": shape["bounds"] if shape else None,

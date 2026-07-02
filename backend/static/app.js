@@ -343,6 +343,7 @@
   const inboxContinueLink = document.getElementById("inbox-continue-link");
   let currentResult = null;
   let currentDates = [];
+  let currentSeasonDates = [];
 
   function activateNotifyTab(name) {
     notifyTabs.forEach(function (tab) {
@@ -386,7 +387,7 @@
   }
 
   function downloadCalendarFile() {
-    if (!currentDates.length || !currentResult) return;
+    if (!currentSeasonDates.length || !currentResult) return;
     const wardLabel = "Ward " + currentResult.ward;
     const address = currentResult.matched_address || "Your Chicago address";
     const now = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
@@ -398,7 +399,7 @@
       "METHOD:PUBLISH",
       "X-WR-CALNAME:Sweep Dreams " + escapeIcsText(wardLabel),
     ];
-    currentDates.forEach(function (d, i) {
+    currentSeasonDates.forEach(function (d, i) {
       const start = compactDate(d.iso);
       const end = nextCompactDate(d.iso);
       if (!start || !end) return;
@@ -432,9 +433,9 @@
 
   function updateCalendarDownload() {
     if (!downloadIcs || !downloadIcsLabel) return;
-    const count = currentDates.length;
+    const count = currentSeasonDates.length;
     downloadIcs.disabled = count === 0;
-    downloadIcsLabel.textContent = count ? "Download " + count + " sweep dates" : "No dates to download yet";
+    downloadIcsLabel.textContent = count ? "Download season calendar" : "No dates to download yet";
   }
 
   // --- wait for the email confirmation click, then advance to the payoff ---
@@ -671,6 +672,7 @@
 
       currentResult = data;
       currentDates = data.upcoming_dates || [];
+      currentSeasonDates = data.season_dates || currentDates;
       updateCalendarDownload();
 
       const wardLabel = "Ward " + data.ward;
