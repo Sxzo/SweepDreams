@@ -59,14 +59,14 @@
     <div class="result-summary">
       <div>
         <div class="eyebrow">Match found</div>
-        <h2>Your sweep zone</h2>
+        <h2 id="result-heading">Ward</h2>
         <p class="result-address">
           {{ ui.icon('map-pin', 16) }} <span id="result-address"></span>
         </p>
       </div>
-      <span class="ward-badge ward-badge--lg">
-        {{ ui.star(20, 'var(--sky-500)') }}
-        <span class="ward-badge__label"><span id="result-ward-num">Ward</span></span>
+      <span class="ward-badge result-countdown" id="result-countdown">
+        {{ ui.icon('clock', 15) }}
+        <span class="ward-badge__label" id="result-countdown-label">Next sweep</span>
       </span>
     </div>
 
@@ -86,7 +86,7 @@
           {{ ui.icon('mail', 17) }} Email alerts
         </button>
         <button type="button" class="notify-tab" id="notify-tab-ics" data-notify-tab="ics" role="tab" aria-selected="false" aria-controls="notify-panel-ics">
-          {{ ui.icon('calendar', 17) }} Calendar file
+          {{ ui.icon('calendar', 17) }} Calendar
         </button>
         <span class="notify-tab notify-tab--disabled" aria-disabled="true">
           {{ ui.icon('bell', 17) }} Texts soon
@@ -95,7 +95,7 @@
 
       <div class="notify-panel is-active" id="notify-panel-email" data-notify-panel="email" role="tabpanel" aria-labelledby="notify-tab-email">
         <p class="notify-panel__copy">
-          We'll email you the night before each sweep, and a nudge the morning of. That's it.
+          We'll email you before each sweep — pick how far ahead below. That's it.
         </p>
         <form id="subscribe-form" autocomplete="off">
           <input type="hidden" id="ward" name="ward" />
@@ -115,6 +115,24 @@
             </div>
             <p class="field__hint" id="email-error" hidden></p>
           </div>
+
+          <fieldset class="lead-select" aria-label="How many days before a sweep to remind you">
+            <legend class="field__label">Remind me</legend>
+            <div class="lead-select__options">
+              <label class="lead-opt">
+                <input type="radio" name="days_before" value="1" checked />
+                <span>1 day before</span>
+              </label>
+              <label class="lead-opt">
+                <input type="radio" name="days_before" value="2" />
+                <span>2 days</span>
+              </label>
+              <label class="lead-opt">
+                <input type="radio" name="days_before" value="3" />
+                <span>3 days</span>
+              </label>
+            </div>
+          </fieldset>
 
           {% if turnstile_site_key %}
           <div

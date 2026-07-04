@@ -12,6 +12,38 @@
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December",
   ];
+  const DOW_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const MONTHS_SHORT = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  ];
+
+  // "YYYY-MM-DD" -> "Tue, Apr 8" (parsed as local to avoid timezone drift).
+  function formatShortDate(iso) {
+    const parts = (iso || "").split("-");
+    if (parts.length !== 3) return "";
+    const dt = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+    return DOW_SHORT[dt.getDay()] + ", " + MONTHS_SHORT[+parts[1] - 1] + " " + +parts[2];
+  }
+
+  // Whole days from local midnight today to the given "YYYY-MM-DD" (null if unparseable).
+  function daysUntil(iso) {
+    const parts = (iso || "").split("-");
+    if (parts.length !== 3) return null;
+    const target = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((target - today) / 86400000);
+  }
+
+  // 0 -> "today", 1 -> "tomorrow", else "in 32d".
+  function countdownLabel(iso) {
+    const days = daysUntil(iso);
+    if (days === null || days < 0) return "";
+    if (days === 0) return "Next sweep today";
+    if (days === 1) return "Next sweep tomorrow";
+    return "Next sweep in " + days + "d";
+  }
 
   const views = document.querySelectorAll("[data-view]");
   function showView(name) {
@@ -286,7 +318,11 @@
   function initFindPreviewMap() {
     const el = document.getElementById("find-map-canvas");
     if (!el || !window.SweepMaps || !window.L) return;
-    const previewMap = window.SweepMaps.create(el, { interactive: false });
+    const previewMap = window.SweepMaps.create(el, {
+      interactive: false,
+      center: [41.881, -87.618],
+      zoom: 13,
+    });
     setTimeout(function () {
       previewMap.invalidate();
     }, 60);
@@ -319,7 +355,9 @@
   const searchForm = document.getElementById("search-form");
   const searchError = document.getElementById("search-error");
   const searchBtn = document.getElementById("search-btn");
-  const resultWardNum = document.getElementById("result-ward-num");
+  const resultHeading = document.getElementById("result-heading");
+  const resultCountdown = document.getElementById("result-countdown");
+  const resultCountdownLabel = document.getElementById("result-countdown-label");
   const resultAddress = document.getElementById("result-address");
   const resultDates = document.getElementById("result-dates");
   const resultNoDates = document.getElementById("result-no-dates");
@@ -410,7 +448,7 @@
         "DTSTART;VALUE=DATE:" + start,
         "DTEND;VALUE=DATE:" + end,
         "SUMMARY:" + escapeIcsText("Street sweeping in " + wardLabel),
-        "DESCRIPTION:" + escapeIcsText("Move the car near " + address + ". Sweep Dreams has your back."),
+        "DESCRIPTION:" + escapeIcsText("Street sweeping near " + address + ". Sweep Dreams has your back."),
         "END:VEVENT"
       );
     });
@@ -676,7 +714,7 @@
       updateCalendarDownload();
 
       const wardLabel = "Ward " + data.ward;
-      if (resultWardNum) resultWardNum.textContent = wardLabel;
+      if (resultHeading) resultHeading.textContent = wardLabel;
       if (resultMapLabel) resultMapLabel.textContent = wardLabel;
       if (emailWardNum) emailWardNum.textContent = wardLabel;
       if (toEmailLabel) toEmailLabel.textContent = "Get alerts before sweeps in " + wardLabel;
@@ -686,6 +724,15 @@
 
       resultDates.innerHTML = "";
       const dates = currentDates;
+      if (resultCountdownLabel && resultCountdown) {
+        const label = dates.length ? countdownLabel(dates[0].iso) : "";
+        if (label) {
+          resultCountdownLabel.textContent = label;
+          resultCountdown.hidden = false;
+        } else {
+          resultCountdown.hidden = true;
+        }
+      }
       if (dates.length) {
         hide(resultNoDates);
         dates.forEach(function (d, i) {
@@ -737,10 +784,12 @@
       if (emailField) emailField.classList.remove("field--error");
 
       const emailValue = document.getElementById("email").value;
+      const daysEl = subscribeForm.querySelector("input[name=days_before]:checked");
       const body = {
         email: emailValue,
         ward: wardInput.value,
         section: sectionInput.value,
+        days_before: daysEl ? daysEl.value : "1",
         website: document.getElementById("website").value,
         turnstile_token: turnstileToken,
       };

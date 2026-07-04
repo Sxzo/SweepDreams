@@ -196,9 +196,7 @@ def test_manage_link_honeypot(client, monkeypatch):
         "backend.app.send_manage_link_email",
         lambda *a, **k: (_ for _ in ()).throw(AssertionError("should not send")),
     )
-    resp = client.post(
-        "/api/manage-link", json={"email": "x@example.com", "website": "spam"}
-    )
+    resp = client.post("/api/manage-link", json={"email": "x@example.com", "website": "spam"})
     assert resp.status_code == 200
     assert resp.get_json() == {"ok": True}
 

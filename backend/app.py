@@ -101,6 +101,10 @@ def create_app(testing: bool = False) -> Flask:
     def slice_ticket():
         return render_template("slice_ticket.html")
 
+    @app.get("/fine-print")
+    def fine_print():
+        return render_template("fine_print.html")
+
     @app.get("/healthz")
     def healthz():
         return jsonify({"status": "ok"})
@@ -243,7 +247,14 @@ def create_app(testing: bool = False) -> Flask:
         ward = normalize_ward(ward)
         section = normalize_section(section)
 
-        sub = db.upsert_pending_subscription(email, ward, section)
+        # Reminder lead time in days (1-3); defaults to 1 (night before -> morning).
+        try:
+            days_before = int(data.get("days_before", 1))
+        except (TypeError, ValueError):
+            days_before = 1
+        days_before = min(3, max(1, days_before))
+
+        sub = db.upsert_pending_subscription(email, ward, section, days_before)
 
         base = settings.public_base_url
         manage_token = make_manage_token(sub["id"])
@@ -286,6 +297,7 @@ def create_app(testing: bool = False) -> Flask:
             zone=zone_label(sub["ward"], sub["section"]),
             ward=sub["ward"],
             next_sweep=format_date(next_dates[0]) if next_dates else None,
+            lead_days=int(sub.get("reminder_days_before", 1)),
             manage_url=manage_url,
             map_shape=shape,
         )
@@ -388,6 +400,14 @@ def create_app(testing: bool = False) -> Flask:
             section = request.form.get("section")
             if ward and section:
                 db.update_zone(subscription_id, ward, section)
+            return render_template("manage.html", state="updated")
+
+        if action == "update_days":
+            try:
+                days_before = int(request.form.get("days_before", 1))
+            except (TypeError, ValueError):
+                days_before = 1
+            db.update_reminder_days(subscription_id, days_before)
             return render_template("manage.html", state="updated")
 
         return render_template("manage.html", state="invalid"), 400

@@ -1,5 +1,6 @@
-// Real Leaflet maps for Sweep Dreams. Light CARTO/OSM tiles, the ward/section
-// boundary from our zones.geojson, and a Chicago-star pin at the address.
+// Real Leaflet maps for Sweep Dreams. OpenFreeMap "Positron" basemap (light
+// OSM vector tiles via MapLibre GL), the ward/section boundary from our
+// zones.geojson, and a Chicago-star pin at the address.
 (function () {
   "use strict";
 
@@ -29,12 +30,19 @@
     });
   }
 
-  function tileLayer() {
-    return L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      subdomains: "abcd",
-      maxZoom: 19,
-      attribution: "",
-    });
+  // OpenFreeMap "Positron" — a light, minimal OpenStreetMap basemap. Free, no
+  // API key, no request limits (https://openfreemap.org). Vector tiles rendered
+  // via MapLibre GL, bridged into Leaflet by the L.maplibreGL plugin. We disable
+  // MapLibre's built-in attribution and set one clean credit on the Leaflet
+  // control instead, so it never doubles up.
+  var BASEMAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
+  var TILE_ATTRIBUTION =
+    '&copy; <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>' +
+    ' &middot; &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' +
+    " contributors";
+
+  function basemapLayer() {
+    return L.maplibreGL({ style: BASEMAP_STYLE, attributionControl: false });
   }
 
   // Create a map bound to an element. `interactive: false` makes a calm,
@@ -44,7 +52,7 @@
     var interactive = opts.interactive !== false;
     var map = L.map(el, {
       zoomControl: interactive,
-      attributionControl: false,
+      attributionControl: true,
       scrollWheelZoom: interactive,
       dragging: interactive,
       doubleClickZoom: interactive,
@@ -52,8 +60,14 @@
       keyboard: interactive,
       tap: interactive,
     });
-    map.setView(CHICAGO, 11);
-    tileLayer().addTo(map);
+    // Keep tile credit visible (required by OpenFreeMap/OSM) but tucked
+    // bottom-left, clear of the ward legend, with no Leaflet flag prefix.
+    map.attributionControl
+      .setPrefix(false)
+      .setPosition("bottomleft")
+      .addAttribution(TILE_ATTRIBUTION);
+    map.setView(opts.center || CHICAGO, opts.zoom || 11);
+    basemapLayer().addTo(map);
 
     var overlay = L.layerGroup().addTo(map);
 

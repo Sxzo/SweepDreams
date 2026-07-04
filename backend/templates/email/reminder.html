@@ -1,22 +1,22 @@
 {% extends "_layout.html" %}
 {% import "_macros.html" as ui %}
 
-{% block title %}Move your car tonight{% endblock %}
-{% block preheader %}Street sweeping in {{ zone }} is {{ sweep_date | format_date }}. Move it tonight.{% endblock %}
+{% block title %}Street sweeping {{ lead_phrase }}{% endblock %}
+{% block preheader %}Street sweeping in {{ zone }} is {{ sweep_dates_str }}.{% endblock %}
 
 {% block content %}
 <p style="margin: 0 0 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #ba0c2f;">
-  Sweep tomorrow
+  {{ lead_eyebrow }}
 </p>
 <h1 style="margin: 0 0 16px; font-family: 'Hanken Grotesk', Helvetica, Arial, sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: #0e2238;">
-  Move your car tonight
+  Street sweeping {{ lead_phrase }}
 </h1>
 <p style="margin: 0 0 12px; font-size: 16px; line-height: 1.55; color: #44515f;">
   Street sweeping for <strong style="color: #0e2238;">{{ zone }}</strong> is scheduled for
-  <strong style="color: #0e2238;">{{ sweep_date | format_date }}</strong>.
+  <strong style="color: #0e2238;">{{ sweep_dates_str }}</strong>.
 </p>
 <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.55; color: #44515f;">
-  Move it off the posted side tonight and skip the $60 ticket.
+  Park off the posted side to skip the $60 ticket.
 </p>
 
 <p style="margin: 24px 0 0; font-size: 14px; line-height: 1.55; color: #6b7c8f;">

@@ -126,15 +126,54 @@ def send_manage_link_email(to: str, manage_url: str, unsubscribe_url: str) -> bo
     )
 
 
+_NUMBER_WORDS = {2: "two", 3: "three"}
+
+
+def _lead_phrase(days_before: int) -> str:
+    """Human phrase for how far out the sweep is, e.g. 'tomorrow', 'in two days'."""
+    if days_before <= 1:
+        return "tomorrow"
+    return f"in {_NUMBER_WORDS.get(days_before, str(days_before))} days"
+
+
+def _lead_eyebrow(days_before: int) -> str:
+    """Mono, all-caps civic eyebrow, e.g. 'SWEEP TOMORROW' / 'SWEEP IN 3 DAYS'."""
+    if days_before <= 1:
+        return "SWEEP TOMORROW"
+    return f"SWEEP IN {days_before} DAYS"
+
+
+def _format_date_list(dates: list[date]) -> str:
+    """Join dates as 'Tuesday, June 17' / '... and ...' / '..., ..., and ...'."""
+    labels = [format_date(d) for d in dates]
+    if len(labels) <= 1:
+        return labels[0] if labels else ""
+    if len(labels) == 2:
+        return f"{labels[0]} and {labels[1]}"
+    return ", ".join(labels[:-1]) + f", and {labels[-1]}"
+
+
 def send_reminder_email(
-    to: str, ward: str, section: str, sweep_date: date, manage_url: str, unsubscribe_url: str
+    to: str,
+    ward: str,
+    section: str,
+    sweep_dates: list[date],
+    manage_url: str,
+    unsubscribe_url: str,
+    days_before: int = 1,
 ) -> bool:
+    """Send one reminder covering a sweep event (one or more consecutive dates)."""
+    lead_phrase = _lead_phrase(days_before)
+    dates_str = _format_date_list(sweep_dates)
     html = _render(
         "reminder.html",
         zone=zone_label(ward, section),
-        sweep_date=sweep_date,
+        sweep_dates_str=dates_str,
+        multi=len(sweep_dates) > 1,
+        lead_phrase=lead_phrase,
+        lead_eyebrow=_lead_eyebrow(days_before),
         manage_url=manage_url,
         unsubscribe_url=unsubscribe_url,
     )
-    subject = f"Move your car: street sweeping {format_date(sweep_date)}"
+    subject = f"Street sweeping {lead_phrase}: {format_date(sweep_dates[0])}"
     return send_email(to, subject, html, _unsubscribe_headers(unsubscribe_url))

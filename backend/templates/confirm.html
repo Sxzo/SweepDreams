@@ -40,7 +40,11 @@
       {{ ui.icon('check-circle', 22) }}
       <div class="banner__body" style="flex: 1">
         <div class="banner__title">Next sweep: {{ next_sweep }}</div>
-        We'll email you the evening before, and again the morning of.
+        {% if lead_days and lead_days > 1 %}
+        We'll email you {{ lead_days }} days ahead, at 9 AM.
+        {% else %}
+        We'll email you the day before, at 9 AM.
+        {% endif %}
       </div>
     </div>
     {% endif %}

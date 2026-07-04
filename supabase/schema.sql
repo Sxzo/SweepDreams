@@ -18,10 +18,27 @@ create table if not exists public.subscriptions (
     section       text not null,
     status        text not null default 'pending'
                   check (status in ('pending', 'confirmed', 'unsubscribed')),
+    -- How many days before a sweep to send the reminder (1, 2, or 3).
+    reminder_days_before smallint not null default 1
+                  check (reminder_days_before between 1 and 3),
     created_at    timestamptz not null default now(),
     confirmed_at  timestamptz,
     updated_at    timestamptz not null default now()
 );
+
+-- Idempotent add for databases created before reminder_days_before existed.
+alter table public.subscriptions
+    add column if not exists reminder_days_before smallint not null default 1;
+do $$
+begin
+    if not exists (
+        select 1 from pg_constraint where conname = 'subscriptions_reminder_days_before_check'
+    ) then
+        alter table public.subscriptions
+            add constraint subscriptions_reminder_days_before_check
+            check (reminder_days_before between 1 and 3);
+    end if;
+end $$;
 
 create index if not exists subscriptions_zone_idx
     on public.subscriptions (ward, section);

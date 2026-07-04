@@ -1,10 +1,11 @@
 name: Send reminders
 
-# Runs daily to email subscribers the evening before their street is swept.
-# 23:00 UTC = 6:00 PM CDT (Chicago is UTC-5 during sweeping season, Apr-Nov).
+# Runs daily to email subscribers ahead of their street sweep, at each
+# subscriber's chosen lead time (1-3 days before).
+# 14:00 UTC = 9:00 AM CDT (Chicago is UTC-5 during sweeping season, Apr-Nov).
 on:
   schedule:
-    - cron: "0 23 * * *"
+    - cron: "0 14 * * *"
   workflow_dispatch:
     inputs:
       date:

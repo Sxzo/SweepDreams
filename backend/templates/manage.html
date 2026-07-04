@@ -44,6 +44,38 @@
     </form>
   </div>
 
+  <div class="card card--flush" style="margin-top: 16px">
+    <form class="manage-form" method="post" action="{{ url_for('manage_update') }}">
+      <input type="hidden" name="token" value="{{ token }}" />
+      <input type="hidden" name="action" value="update_days" />
+      <div style="font: 700 15px/1.3 var(--font-sans); color: var(--ink-900)">Reminder timing</div>
+      <div style="font: 500 13px/1.4 var(--font-sans); color: var(--ink-500); margin-top: -4px">
+        How far ahead of each sweep we email you, at 9 AM.
+      </div>
+      <fieldset class="lead-select" aria-label="How many days before a sweep to remind you">
+        <legend class="field__label" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Remind me</legend>
+        <div class="lead-select__options">
+          {% set current_days = sub.reminder_days_before | default(1, true) %}
+          <label class="lead-opt">
+            <input type="radio" name="days_before" value="1" {{ 'checked' if current_days == 1 }} />
+            <span>1 day before</span>
+          </label>
+          <label class="lead-opt">
+            <input type="radio" name="days_before" value="2" {{ 'checked' if current_days == 2 }} />
+            <span>2 days</span>
+          </label>
+          <label class="lead-opt">
+            <input type="radio" name="days_before" value="3" {{ 'checked' if current_days == 3 }} />
+            <span>3 days</span>
+          </label>
+        </div>
+      </fieldset>
+      <div>
+        <button type="submit" class="btn btn--primary">Save timing</button>
+      </div>
+    </form>
+  </div>
+
   {% if upcoming_dates %}
   <h3 class="section-title" style="margin: 28px 0 14px">Upcoming sweeps</h3>
   <div class="sweep-list">

@@ -104,7 +104,9 @@ def ward_outline(ward: str) -> dict | None:
     """
     ward = normalize_ward(ward)
     index = _load_index()
-    parts = [geom for geom, zone in zip(index.geometries, index.zones, strict=False) if zone.ward == ward]
+    parts = [
+        geom for geom, zone in zip(index.geometries, index.zones, strict=False) if zone.ward == ward
+    ]
     if not parts:
         return None
     merged = unary_union(parts)

@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% import "_icons.html" as ui %}
+
+{% block title %}The fine print · Sweep Dreams{% endblock %}
+
+{% block head %}
+<style>
+  .legal-page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: var(--space-9) var(--space-5) var(--space-10);
+  }
+
+  .legal-hero {
+    text-align: center;
+    max-width: 620px;
+    margin: 0 auto var(--space-8);
+  }
+  .legal-hero .eyebrow {
+    display: block;
+    margin-bottom: var(--space-3);
+  }
+  .legal-hero h1 {
+    font: 800 40px/1.05 var(--font-sans);
+    letter-spacing: -0.03em;
+    color: var(--ink-900);
+    margin: 0 0 var(--space-3);
+  }
+  .legal-hero__lede {
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  /* The legally required City of Chicago disclaimer, styled as a calm notice. */
+  .legal-notice {
+    background: #fff;
+    border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--sky-400);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: var(--space-5) var(--space-6);
+    margin-bottom: var(--space-7);
+  }
+  .legal-notice__label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 700 12px/1 var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sky-700);
+    margin-bottom: var(--space-3);
+  }
+  .legal-notice p {
+    font: 500 13px/1.7 var(--font-mono);
+    color: var(--ink-700);
+    margin: 0;
+  }
+
+  .legal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-4);
+  }
+  .legal-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .legal-card p a {
+    color: var(--sky-700);
+  }
+
+  .legal-foot {
+    margin-top: var(--space-7);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border-subtle);
+  }
+  .legal-foot__stamp {
+    font: 700 12px/1 var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .legal-foot__note {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+  .legal-foot__note a {
+    color: var(--sky-700);
+  }
+
+  @media (max-width: 640px) {
+    .legal-hero h1 {
+      font-size: 32px;
+    }
+    .legal-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="legal-page">
+  <header class="legal-hero">
+    <span class="eyebrow">The fine print</span>
+    <h1>The boring, honest bits</h1>
+    <p class="legal-hero__lede">
+      We built this to save you a $60 ticket, not to collect your life story. Here's where the
+      data comes from, what we keep, and who we are (nobody official).
+    </p>
+  </header>
+
+  <div class="legal-notice">
+    <div class="legal-notice__label">{{ ui.icon('check-circle', 15) }} Per City of Chicago data terms</div>
+    <p>
+      This site provides applications using data that has been modified for use from its original
+      source, www.cityofchicago.org, the official website of the City of Chicago. The City of
+      Chicago makes no claims as to the content, accuracy, timeliness, or completeness of any of the
+      data provided at this site. The data provided at this site is subject to change at any time. It
+      is understood that the data provided at this site is being used at one's own risk.
+    </p>
+  </div>
+
+  <div class="legal-grid">
+    <div class="card feature legal-card">
+      <div class="feature__icon">{{ ui.star(22, 'var(--sky-500)') }}</div>
+      <h3>Not the City</h3>
+      <p>
+        A free, unofficial neighbor project. We're not affiliated with, endorsed by, or run by the
+        City of Chicago. Contesting a ticket is between you and the City.
+      </p>
+    </div>
+
+    <div class="card feature legal-card">
+      <div class="feature__icon">{{ ui.icon('calendar', 22) }}</div>
+      <h3>Where the data comes from</h3>
+      <p>
+        Schedules and zones come from the City's open data portal &mdash; the
+        <a href="https://data.cityofchicago.org/d/u5ai-3efk" rel="noopener">sweep schedule</a> and
+        <a href="https://data.cityofchicago.org/d/2r7q-emq3" rel="noopener">zone polygons</a>.
+        Addresses use the City and U.S. Census geocoders.
+      </p>
+    </div>
+
+    <div class="card feature legal-card">
+      <div class="feature__icon">{{ ui.icon('mail', 22) }}</div>
+      <h3>What we keep</h3>
+      <p>
+        Just your email and the ward/section you pick. We don't store your street address, never sell
+        your data, and only email about sweeping. Email runs on
+        <a href="https://resend.com" rel="noopener">Resend</a>, data on
+        <a href="https://supabase.com" rel="noopener">Supabase</a>.
+      </p>
+    </div>
+
+    <div class="card feature legal-card">
+      <div class="feature__icon">{{ ui.icon('bell', 22) }}</div>
+      <h3>Leaving is easy</h3>
+      <p>
+        Every reminder has one-click unsubscribe, or
+        <a href="{{ url_for('manage') }}">manage your alerts</a> any time. Unsubscribe and we stop
+        emailing you and drop your subscription.
+      </p>
+    </div>
+
+    <div class="card feature legal-card">
+      <div class="feature__icon">{{ ui.icon('clock', 22) }}</div>
+      <h3>Use at your own risk</h3>
+      <p>
+        Schedules change, sweepers get rained out, and geocoders sometimes guess wrong. We do our
+        best, but the posted signs on your block are the final word.
+      </p>
+    </div>
+
+    <div class="card feature legal-card">
+      <div class="feature__icon">{{ ui.icon('map-pin', 22) }}</div>
+      <h3>The map &amp; the code</h3>
+      <p>
+        Map tiles are &copy; <a href="https://openfreemap.org" rel="noopener">OpenFreeMap</a>
+        and &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>
+        contributors. Sweep Dreams is open source under the MIT license on
+        <a href="https://github.com/" rel="noopener">GitHub</a>.
+      </p>
+    </div>
+  </div>
+
+  <div class="legal-foot">
+    <span class="legal-foot__stamp">Last updated Jul 2026</span>
+    <p class="legal-foot__note">
+      Questions? <a href="{{ url_for('index') }}">Head back home</a>.
+    </p>
+  </div>
+</div>
+{% endblock %}
