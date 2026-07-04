@@ -19,14 +19,16 @@ from backend.services import db
 from backend.services.email import (
     send_confirmation_email,
     send_manage_link_email,
-    send_zone_changed_email,
+    send_zone_change_confirm_email,
 )
 from backend.services.geocode import geocode_address, suggest_addresses
 from backend.services.schedule import format_date
 from backend.services.tokens import (
+    make_change_token,
     make_confirm_token,
     make_manage_token,
     make_status_token,
+    read_change_token,
     read_confirm_token,
     read_manage_token,
     read_status_token,
@@ -72,6 +74,23 @@ def create_app(testing: bool = False) -> Flask:
     if not is_production:
         app.config["TEMPLATES_AUTO_RELOAD"] = True
         app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+
+    if is_production and settings.ratelimit_storage_uri.startswith("memory://"):
+        # In-memory limits don't survive across serverless instances (or gunicorn
+        # workers), so the per-IP limits are effectively unenforced in production.
+        logger.warning(
+            "Rate limiting uses in-memory storage in production; limits are per-instance "
+            "and won't hold. Set RATELIMIT_STORAGE_URI to a shared store (e.g. Redis)."
+        )
+
+    if is_production and settings.email_sender_address in ("", "SweepDreams, Chicago, IL"):
+        # These are transactional/relationship emails, so a missing postal
+        # address isn't a launch blocker — but a real one (PO box is fine) is
+        # CAN-SPAM best practice. Warn instead of failing the deploy.
+        logger.warning(
+            "EMAIL_SENDER_ADDRESS is unset or still the placeholder; email footers "
+            "won't show a real postal address. Set it to a real mailing address."
+        )
 
     limiter = Limiter(
         key_func=_client_ip,
@@ -197,6 +216,9 @@ def create_app(testing: bool = False) -> Flask:
         if (data.get("website") or "").strip():
             return jsonify({"ok": True})
 
+        if not verify_turnstile(data.get("turnstile_token"), _client_ip()):
+            return jsonify({"error": "Bot check failed. Please try again."}), 400
+
         # Always respond identically so we never reveal whether an email is on
         # file (no account enumeration).
         generic = {"ok": True}
@@ -209,7 +231,7 @@ def create_app(testing: bool = False) -> Flask:
 
         if settings.db_enabled:
             sub = db.get_subscription_by_email(email)
-            if sub and sub.get("status") != "unsubscribed":
+            if sub:
                 base = settings.public_base_url
                 manage_token = make_manage_token(sub["id"])
                 manage_url = f"{base}/manage?token={manage_token}"
@@ -254,29 +276,35 @@ def create_app(testing: bool = False) -> Flask:
             days_before = 1
         days_before = min(3, max(1, days_before))
 
-        sub = db.upsert_pending_subscription(email, ward, section, days_before)
-
         base = settings.public_base_url
-        manage_token = make_manage_token(sub["id"])
-        unsubscribe_url = f"{base}/unsubscribe?token={manage_token}"
-        # Lets the post-signup page poll for the email click and then advance.
-        status_token = make_status_token(sub["id"])
-        if sub["status"] == "confirmed":
-            manage_url = f"{base}/manage?token={manage_token}"
-            send_zone_changed_email(email, ward, section, manage_url, unsubscribe_url)
-            message = "Your zone was updated. Check your inbox for confirmation."
+        existing = db.get_subscription_by_email(email)
+        if existing and existing["status"] == "confirmed":
+            # Never change a confirmed subscription on an unauthenticated
+            # request: stage it and apply only when the emailed link is clicked.
+            db.stage_zone_change(existing["id"], ward, section, days_before)
+            sub_id = existing["id"]
+            manage_token = make_manage_token(sub_id)
+            unsubscribe_url = f"{base}/unsubscribe?token={manage_token}"
+            confirm_url = f"{base}/confirm?token={make_change_token(sub_id)}"
+            send_zone_change_confirm_email(email, ward, section, confirm_url, unsubscribe_url)
         else:
-            confirm_url = f"{base}/confirm?token={make_confirm_token(sub['id'])}"
+            sub = db.upsert_pending_subscription(email, ward, section, days_before)
+            sub_id = sub["id"]
+            manage_token = make_manage_token(sub_id)
+            unsubscribe_url = f"{base}/unsubscribe?token={manage_token}"
+            confirm_url = f"{base}/confirm?token={make_confirm_token(sub_id)}"
             send_confirmation_email(email, ward, section, confirm_url, unsubscribe_url)
-            message = "Almost there! Check your email to confirm your reminders."
 
         logger.info("Signup processed for %s zone=%s/%s", mask_email(email), ward, section)
+        # Identical response for new and existing emails so this endpoint can't
+        # be used to probe whether an address is subscribed.
         return jsonify(
             {
                 "ok": True,
-                "message": message,
-                "status": sub["status"],
-                "status_token": status_token,
+                "message": "Almost there! Check your email to confirm your reminders.",
+                "status": "pending",
+                # Lets the post-signup page poll for the email click and then advance.
+                "status_token": make_status_token(sub_id),
             }
         )
 
@@ -304,23 +332,33 @@ def create_app(testing: bool = False) -> Flask:
 
     @app.get("/confirm")
     def confirm():
+        """Confirm a new subscription, or apply a staged zone change.
+
+        Both email links land here; the token's purpose salt tells them apart.
+        """
         token = request.args.get("token", "")
         subscription_id = read_confirm_token(token)
-        if not subscription_id:
-            return render_template("confirm.html", state="invalid"), 400
-
-        sub = db.confirm_subscription(subscription_id)
+        if subscription_id:
+            sub = db.confirm_subscription(subscription_id)
+        else:
+            subscription_id = read_change_token(token)
+            if not subscription_id:
+                return render_template("confirm.html", state="invalid"), 400
+            sub = db.apply_pending_change(subscription_id)
         if not sub:
             return render_template("confirm.html", state="invalid"), 404
 
         return _render_confirmed_payoff(sub)
 
     @app.get("/api/status")
+    @limiter.limit("60 per minute")
     def subscription_status():
         """Lightweight poll for the post-signup waiting screen.
 
         Returns only the subscription status (never PII) for the id carried by a
-        short-lived, signed status token.
+        short-lived, signed status token. A confirmed subscription with a staged
+        zone change reads as "pending" so the waiting screen advances only once
+        the change-confirmation email is clicked.
         """
         token = request.args.get("token", "")
         subscription_id = read_status_token(token)
@@ -329,7 +367,8 @@ def create_app(testing: bool = False) -> Flask:
         sub = db.get_subscription(subscription_id) if settings.db_enabled else None
         if not sub:
             return jsonify({"status": "unknown"}), 404
-        return jsonify({"status": sub["status"]})
+        status = "pending" if sub.get("pending_ward") else sub["status"]
+        return jsonify({"status": status})
 
     @app.get("/done")
     def done():
@@ -345,8 +384,9 @@ def create_app(testing: bool = False) -> Flask:
         sub = db.get_subscription(subscription_id) if settings.db_enabled else None
         if not sub:
             return render_template("confirm.html", state="invalid"), 404
-        if sub["status"] != "confirmed":
-            # Not confirmed yet — send them back to finish in their inbox.
+        if sub["status"] != "confirmed" or sub.get("pending_ward"):
+            # Not confirmed (or a zone change is still awaiting its email
+            # click) — send them back to finish in their inbox.
             return redirect(url_for("index"))
         return _render_confirmed_payoff(sub)
 
@@ -428,6 +468,41 @@ def create_app(testing: bool = False) -> Flask:
         if request.method == "POST":
             return ("", 200)
         return render_template("manage.html", state="unsubscribed")
+
+    # ---- security headers ----------------------------------------------
+
+    # These paths carry sensitive tokens in the query string (the manage token
+    # grants ~5 years of access). Keep the token out of Referer headers sent to
+    # third-party assets (map tiles, unpkg, Cloudflare) and out of search indexes.
+    _TOKEN_PATHS = frozenset({"/manage", "/confirm", "/done", "/unsubscribe", "/api/status"})
+
+    @app.after_request
+    def _security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        if is_production:
+            response.headers.setdefault(
+                "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+            )
+        if request.path in _TOKEN_PATHS:
+            response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["X-Robots-Tag"] = "noindex"
+        return response
+
+    # ---- robots ---------------------------------------------------------
+
+    @app.get("/robots.txt")
+    def robots():
+        body = (
+            "User-agent: *\n"
+            "Disallow: /manage\n"
+            "Disallow: /confirm\n"
+            "Disallow: /done\n"
+            "Disallow: /unsubscribe\n"
+            "Disallow: /api/\n"
+        )
+        return app.response_class(body, mimetype="text/plain")
 
     return app
 

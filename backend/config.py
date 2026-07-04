@@ -36,7 +36,7 @@ class Settings:
 
     resend_api_key: str = field(default_factory=lambda: os.environ.get("RESEND_API_KEY", ""))
     email_from: str = field(
-        default_factory=lambda: os.environ.get("EMAIL_FROM", "SweepDreams <onboarding@resend.dev>")
+        default_factory=lambda: os.environ.get("EMAIL_FROM", "SweepDreams <info@sweepdreams.org>")
     )
 
     # Physical mailing address shown in email footers (CAN-SPAM requirement).
@@ -80,6 +80,8 @@ class Settings:
             missing.append("SUPABASE_URL/SUPABASE_SERVICE_KEY")
         if not self.email_enabled:
             missing.append("RESEND_API_KEY")
+        if not self.turnstile_enabled:
+            missing.append("TURNSTILE_SITE_KEY/TURNSTILE_SECRET")
 
         if missing and strict:
             raise ConfigError("Missing required environment variables: " + ", ".join(missing))

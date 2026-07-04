@@ -21,6 +21,10 @@ create table if not exists public.subscriptions (
     -- How many days before a sweep to send the reminder (1, 2, or 3).
     reminder_days_before smallint not null default 1
                   check (reminder_days_before between 1 and 3),
+    -- Staged zone change awaiting email confirmation (null when none pending).
+    pending_ward  text,
+    pending_section text,
+    pending_days_before smallint,
     created_at    timestamptz not null default now(),
     confirmed_at  timestamptz,
     updated_at    timestamptz not null default now()
@@ -39,6 +43,15 @@ begin
             check (reminder_days_before between 1 and 3);
     end if;
 end $$;
+
+-- Staged zone change awaiting email confirmation (see /api/subscribe). Applied
+-- to ward/section/reminder_days_before when the emailed change link is clicked.
+alter table public.subscriptions
+    add column if not exists pending_ward text;
+alter table public.subscriptions
+    add column if not exists pending_section text;
+alter table public.subscriptions
+    add column if not exists pending_days_before smallint;
 
 create index if not exists subscriptions_zone_idx
     on public.subscriptions (ward, section);

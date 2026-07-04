@@ -3,14 +3,14 @@
 Free reminders before Chicago street sweeping, so you never wake up to a $60 ticket.
 
 Search your address, find your street-sweeping zone (ward + section), and get an
-email the evening before each sweep. Built entirely on free tiers and open
-Chicago data.
+email ahead of each sweep — around 9:00 AM Chicago time, 1 to 3 days before,
+whichever lead time you pick. Built entirely on free tiers and open Chicago data.
 
 ## How it works
 
 ```
-Address -> US Census geocoder -> point-in-polygon (zones.geojson) -> ward/section
-        -> double opt-in email -> daily cron emails the evening before each sweep
+Address -> geocoder -> point-in-polygon (zones.geojson) -> ward/section
+        -> double opt-in email -> daily cron emails 1-3 days before each sweep
 ```
 
 - **Web app**: Flask (Jinja templates), deployed serverless on Vercel.
@@ -69,7 +69,9 @@ black --check .
    [`api/index.py`](api/index.py) per [`vercel.json`](vercel.json)).
 2. Set environment variables (see `.env.example`): `FLASK_SECRET_KEY`,
    `PUBLIC_BASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `RESEND_API_KEY`,
-   `EMAIL_FROM`, `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`.
+   `EMAIL_FROM`, `EMAIL_SENDER_ADDRESS`, `TURNSTILE_SITE_KEY`,
+   `TURNSTILE_SECRET` (optional: `RATELIMIT_STORAGE_URI` pointing at a shared
+   Redis so per-IP rate limits hold across serverless instances).
 3. Add a custom domain in Vercel and verify your sending domain in Resend.
 4. Add the same secrets to **GitHub Actions** (Settings -> Secrets) so the
    reminder and refresh workflows can run.
@@ -89,6 +91,11 @@ black --check .
   in the repo. Production runs with debug disabled.
 - Passwordless: confirm/manage/unsubscribe use signed, stateless tokens
   (`itsdangerous`); there are no auth secrets to leak.
+- Data minimization: unsubscribing deletes the subscription row outright, and
+  signups that never confirm are purged after 30 days by the reminder job.
+- Zone changes for an already-confirmed email are staged (never applied
+  directly) and only take effect when the emailed confirmation link is clicked,
+  so a stranger can't redirect someone else's reminders.
 
 ## License
 

@@ -801,13 +801,9 @@
         return;
       }
 
-      // Already-confirmed (zone change): go straight to the payoff.
-      if (data.status === "confirmed" && data.status_token) {
-        goToPayoff(data.status_token);
-        return;
-      }
-
-      // New signup: show the waiting screen and poll until the email is clicked.
+      // New signup or zone change: show the waiting screen and poll until the
+      // confirmation email is clicked. (Zone changes for confirmed subscribers
+      // also require the email click before they take effect.)
       if (inboxEmail) inboxEmail.textContent = emailValue;
       if (inboxWaiting) inboxWaiting.hidden = false;
       if (inboxContinue) inboxContinue.hidden = true;

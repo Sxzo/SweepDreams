@@ -20,6 +20,7 @@ env/
 Thumbs.db
 .idea/
 .vscode/
+.claude/
 
 # Vercel
 .vercel/

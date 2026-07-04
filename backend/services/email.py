@@ -101,17 +101,17 @@ def send_confirmation_email(
     )
 
 
-def send_zone_changed_email(
-    to: str, ward: str, section: str, manage_url: str, unsubscribe_url: str
+def send_zone_change_confirm_email(
+    to: str, ward: str, section: str, confirm_url: str, unsubscribe_url: str
 ) -> bool:
     html = _render(
-        "zone_changed.html",
+        "zone_change_confirm.html",
         zone=zone_label(ward, section),
-        manage_url=manage_url,
+        confirm_url=confirm_url,
         unsubscribe_url=unsubscribe_url,
     )
     return send_email(
-        to, "Your SweepDreams zone was updated", html, _unsubscribe_headers(unsubscribe_url)
+        to, "Confirm your SweepDreams zone change", html, _unsubscribe_headers(unsubscribe_url)
     )
 
 

@@ -131,6 +131,17 @@
           </div>
           <p class="field__hint" id="manage-email-error" hidden></p>
         </div>
+        {% if turnstile_site_key %}
+        <div
+          class="cf-turnstile"
+          data-sitekey="{{ turnstile_site_key }}"
+          data-callback="onTurnstileManage"
+          data-appearance="interaction-only"
+          data-theme="light"
+          data-size="flexible"
+          style="margin-top: 16px"
+        ></div>
+        {% endif %}
         <div style="margin-top: 20px">
           <button type="submit" class="btn btn--primary btn--lg btn--full">Email me my link</button>
         </div>
@@ -185,7 +196,14 @@
 
 {% block scripts %}
 {% if state == "request" %}
+{% if turnstile_site_key %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
 <script>
+  var manageTurnstileToken = "";
+  function onTurnstileManage(token) {
+    manageTurnstileToken = token;
+  }
   (function () {
     var form = document.getElementById("manage-link-form");
     if (!form) return;
@@ -212,6 +230,7 @@
       var body = {
         email: (form.querySelector("#manage-email") || {}).value || "",
         website: (form.querySelector("#website") || {}).value || "",
+        turnstile_token: manageTurnstileToken,
       };
 
       fetch("/api/manage-link", {

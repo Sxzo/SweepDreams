@@ -365,3 +365,161 @@ def test_done_invalid_token(client):
 def test_create_app_testing_skips_strict_validation():
     # Should not raise even without Supabase/Resend configured.
     assert create_app(testing=True) is not None
+
+
+def test_robots_txt(client):
+    resp = client.get("/robots.txt")
+    assert resp.status_code == 200
+    assert resp.mimetype == "text/plain"
+    body = resp.get_data(as_text=True)
+    assert "Disallow: /manage" in body
+    assert "Disallow: /api/" in body
+
+
+def test_baseline_security_headers(client):
+    resp = client.get("/")
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("X-Frame-Options") == "DENY"
+    assert resp.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
+
+
+def test_tokened_paths_are_noindex_and_no_referrer(client):
+    # The manage request page (no token) is still a token-bearing path and must
+    # not leak Referer or be indexed.
+    resp = client.get("/manage")
+    assert resp.headers.get("Referrer-Policy") == "no-referrer"
+    assert resp.headers.get("X-Robots-Tag") == "noindex"
+
+
+# --- subscribe: staged zone changes + anti-enumeration ----------------------
+
+
+def _subscribe(client, monkeypatch, *, existing):
+    """POST /api/subscribe with the db/email layer faked. Returns (resp, calls)."""
+    calls = {"staged": None, "upserted": None, "change_email": 0, "confirm_email": 0}
+
+    monkeypatch.setattr("backend.app.db.get_subscription_by_email", lambda email: existing)
+
+    def fake_stage(sub_id, ward, section, days):
+        calls["staged"] = (sub_id, ward, section, days)
+        return {"id": sub_id}
+
+    def fake_upsert(email, ward, section, days):
+        calls["upserted"] = (email, ward, section, days)
+        return {"id": "new-sub-id", "status": "pending"}
+
+    monkeypatch.setattr("backend.app.db.stage_zone_change", fake_stage)
+    monkeypatch.setattr("backend.app.db.upsert_pending_subscription", fake_upsert)
+    monkeypatch.setattr(
+        "backend.app.send_zone_change_confirm_email",
+        lambda *a, **k: calls.__setitem__("change_email", calls["change_email"] + 1),
+    )
+    monkeypatch.setattr(
+        "backend.app.send_confirmation_email",
+        lambda *a, **k: calls.__setitem__("confirm_email", calls["confirm_email"] + 1),
+    )
+
+    resp = client.post(
+        "/api/subscribe",
+        json={"email": "user@example.com", "ward": "4", "section": "13", "days_before": 2},
+    )
+    return resp, calls
+
+
+def test_subscribe_confirmed_email_stages_change_instead_of_applying(client, monkeypatch):
+    existing = {"id": "sub-1", "status": "confirmed", "ward": "01", "section": "01"}
+    resp, calls = _subscribe(client, monkeypatch, existing=existing)
+
+    assert resp.status_code == 200
+    # The live zone must not change on an unauthenticated request.
+    assert calls["upserted"] is None
+    assert calls["staged"] == ("sub-1", "04", "13", 2)
+    assert calls["change_email"] == 1
+    assert calls["confirm_email"] == 0
+
+
+def test_subscribe_response_identical_for_new_and_existing_emails(client, monkeypatch):
+    existing = {"id": "sub-1", "status": "confirmed", "ward": "01", "section": "01"}
+    resp_existing, _ = _subscribe(client, monkeypatch, existing=existing)
+    resp_new, calls_new = _subscribe(client, monkeypatch, existing=None)
+
+    assert calls_new["upserted"] is not None
+    body_existing = resp_existing.get_json()
+    body_new = resp_new.get_json()
+    # No account enumeration: everything except the (opaque) token matches.
+    body_existing.pop("status_token")
+    body_new.pop("status_token")
+    assert body_existing == body_new
+    assert body_new["status"] == "pending"
+
+
+def test_confirm_accepts_change_token_and_applies_pending(client, monkeypatch):
+    from backend.services.tokens import make_change_token
+
+    applied = []
+
+    def fake_apply(sub_id):
+        applied.append(sub_id)
+        return {"id": sub_id, "ward": "05", "section": "07", "reminder_days_before": 1}
+
+    monkeypatch.setattr("backend.app.db.apply_pending_change", fake_apply)
+    monkeypatch.setattr("backend.app.db.upcoming_sweep_dates", lambda *a, **k: [])
+    monkeypatch.setattr("backend.app.geometry_for", lambda ward, section: None)
+
+    resp = client.get("/confirm?token=" + make_change_token("sub-9"))
+    assert resp.status_code == 200
+    assert applied == ["sub-9"]
+    assert b"You're all set." in resp.data
+
+
+def test_status_reports_pending_while_change_staged(monkeypatch):
+    from backend.services.tokens import make_status_token
+
+    class FakeSettings:
+        secret_key = "test-secret-key-not-for-production"
+        turnstile_site_key = ""
+        public_base_url = "http://localhost:5000"
+        ratelimit_storage_uri = "memory://"
+        schedule_year = 2026
+        db_enabled = True
+
+        def validate(self, *, strict):
+            return None
+
+    monkeypatch.setattr("backend.app.get_settings", lambda: FakeSettings())
+    sub = {"id": "sub-1", "status": "confirmed", "pending_ward": "05"}
+    monkeypatch.setattr("backend.app.db.get_subscription", lambda sub_id: sub)
+
+    app = create_app(testing=True)
+    client = app.test_client()
+    token = make_status_token("sub-1")
+
+    resp = client.get("/api/status?token=" + token)
+    assert resp.get_json()["status"] == "pending"
+
+    sub["pending_ward"] = None
+    resp = client.get("/api/status?token=" + token)
+    assert resp.get_json()["status"] == "confirmed"
+
+
+def test_manage_link_rejected_when_turnstile_fails(client, monkeypatch):
+    monkeypatch.setattr("backend.app.verify_turnstile", lambda token, ip: False)
+    resp = client.post("/api/manage-link", json={"email": "x@example.com"})
+    assert resp.status_code == 400
+
+
+def test_unsubscribe_deletes_and_renders(client, monkeypatch):
+    from backend.services.tokens import make_manage_token
+
+    deleted = []
+    monkeypatch.setattr("backend.app.db.unsubscribe", lambda sub_id: deleted.append(sub_id) or None)
+
+    token = make_manage_token("sub-3")
+    resp = client.get("/unsubscribe?token=" + token)
+    assert resp.status_code == 200
+    assert b"unsubscribed" in resp.data.lower()
+
+    # RFC 8058 one-click POST: bare 200, idempotent even after deletion.
+    resp = client.post("/unsubscribe?token=" + token)
+    assert resp.status_code == 200
+    assert deleted == ["sub-3", "sub-3"]

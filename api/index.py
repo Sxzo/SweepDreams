@@ -9,6 +9,4 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from backend.app import create_app  # noqa: E402
-
-app = create_app()
+from backend.app import app as app  # noqa: E402,F401  (re-exported WSGI entrypoint)

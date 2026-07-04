@@ -125,6 +125,12 @@ def main() -> None:
     settings = get_settings()
     today = datetime.now(CHICAGO).date()
 
+    # Data minimization: drop signups that never confirmed within 30 days
+    # (their confirm tokens expired long ago anyway).
+    purged = db.delete_stale_pending(days=30)
+    if purged:
+        print(f"Purged {purged} stale pending signup(s).")
+
     if args.date:
         when = date.fromisoformat(args.date)
         print(f"Forcing reminders for sweeps on {when} (all confirmed subscribers) ...")

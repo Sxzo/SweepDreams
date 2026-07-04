@@ -8,9 +8,11 @@ here, and RLS denies anonymous access to subscriber data.
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
 from typing import Any
+
+from postgrest.exceptions import APIError
 
 from backend.config import get_settings
 from backend.services.zone_utils import normalize_section, normalize_ward
@@ -58,12 +60,11 @@ def _clamp_days_before(days_before: int | None) -> int:
 def upsert_pending_subscription(
     email: str, ward: str, section: str, days_before: int = 1
 ) -> dict[str, Any]:
-    """Create or update a subscription for an email and return the row.
+    """Create or update a *pending* subscription for an email and return the row.
 
-    A brand-new or previously-unsubscribed signup becomes ``pending`` and must
-    confirm. An already-confirmed subscriber that changes zone stays confirmed.
-    The caller decides whether to send a confirm vs. a change-notice email
-    based on the returned status. ``days_before`` (1-3) is the reminder lead time.
+    Confirmed subscribers never reach this function: the subscribe route stages
+    their zone change via :func:`stage_zone_change` instead, so it only takes
+    effect once the emailed confirmation link is clicked.
     """
     email = email.strip().lower()
     ward = normalize_ward(ward)
@@ -73,25 +74,27 @@ def upsert_pending_subscription(
 
     existing = get_subscription_by_email(email)
     if existing is None:
-        res = (
-            client.table("subscriptions")
-            .insert(
-                {
-                    "email": email,
-                    "ward": ward,
-                    "section": section,
-                    "status": "pending",
-                    "reminder_days_before": days_before,
-                }
+        try:
+            res = (
+                client.table("subscriptions")
+                .insert(
+                    {
+                        "email": email,
+                        "ward": ward,
+                        "section": section,
+                        "status": "pending",
+                        "reminder_days_before": days_before,
+                    }
+                )
+                .execute()
             )
-            .execute()
-        )
-        return res.data[0]
-
-    if existing["status"] == "confirmed":
-        new_status = "confirmed"
-    else:
-        new_status = "pending"
+            return res.data[0]
+        except APIError:
+            # Concurrent signup hit the unique(email) constraint; fall through
+            # and update the row the other request just created.
+            existing = get_subscription_by_email(email)
+            if existing is None:
+                raise
 
     res = (
         client.table("subscriptions")
@@ -99,7 +102,7 @@ def upsert_pending_subscription(
             {
                 "ward": ward,
                 "section": section,
-                "status": new_status,
+                "status": "pending",
                 "reminder_days_before": days_before,
                 "updated_at": _now_iso(),
             }
@@ -108,6 +111,61 @@ def upsert_pending_subscription(
         .execute()
     )
     return res.data[0]
+
+
+def stage_zone_change(
+    subscription_id: str, ward: str, section: str, days_before: int
+) -> dict[str, Any] | None:
+    """Stage a zone/lead-time change for a confirmed subscriber.
+
+    The live ward/section stay untouched until the emailed confirmation link is
+    clicked (:func:`apply_pending_change`), so a stranger who knows the email
+    can't silently redirect someone's reminders.
+    """
+    res = (
+        get_client()
+        .table("subscriptions")
+        .update(
+            {
+                "pending_ward": normalize_ward(ward),
+                "pending_section": normalize_section(section),
+                "pending_days_before": _clamp_days_before(days_before),
+                "updated_at": _now_iso(),
+            }
+        )
+        .eq("id", subscription_id)
+        .execute()
+    )
+    rows = res.data or []
+    return rows[0] if rows else None
+
+
+def apply_pending_change(subscription_id: str) -> dict[str, Any] | None:
+    """Apply a staged zone change and clear it. Idempotent on repeat clicks."""
+    sub = get_subscription(subscription_id)
+    if not sub:
+        return None
+    if not sub.get("pending_ward"):
+        return sub
+    res = (
+        get_client()
+        .table("subscriptions")
+        .update(
+            {
+                "ward": sub["pending_ward"],
+                "section": sub["pending_section"],
+                "reminder_days_before": _clamp_days_before(sub.get("pending_days_before")),
+                "pending_ward": None,
+                "pending_section": None,
+                "pending_days_before": None,
+                "updated_at": _now_iso(),
+            }
+        )
+        .eq("id", subscription_id)
+        .execute()
+    )
+    rows = res.data or []
+    return rows[0] if rows else None
 
 
 def confirm_subscription(subscription_id: str) -> dict[str, Any] | None:
@@ -129,6 +187,8 @@ def confirm_subscription(subscription_id: str) -> dict[str, Any] | None:
 
 
 def update_zone(subscription_id: str, ward: str, section: str) -> dict[str, Any] | None:
+    """Direct zone update from the manage page (already authenticated by the
+    manage token), so it also supersedes any staged change."""
     res = (
         get_client()
         .table("subscriptions")
@@ -136,6 +196,9 @@ def update_zone(subscription_id: str, ward: str, section: str) -> dict[str, Any]
             {
                 "ward": normalize_ward(ward),
                 "section": normalize_section(section),
+                "pending_ward": None,
+                "pending_section": None,
+                "pending_days_before": None,
                 "updated_at": _now_iso(),
             }
         )
@@ -164,15 +227,28 @@ def update_reminder_days(subscription_id: str, days_before: int) -> dict[str, An
 
 
 def unsubscribe(subscription_id: str) -> dict[str, Any] | None:
+    """Delete the subscription outright (the fine print promises we drop it).
+
+    ``sent_reminders`` rows cascade via the foreign key. Idempotent: a repeat
+    one-click unsubscribe for an already-deleted row simply returns None.
+    """
+    res = get_client().table("subscriptions").delete().eq("id", subscription_id).execute()
+    rows = res.data or []
+    return rows[0] if rows else None
+
+
+def delete_stale_pending(days: int = 30) -> int:
+    """Purge never-confirmed signups older than ``days`` (data minimization)."""
+    cutoff = datetime.now(UTC) - timedelta(days=days)
     res = (
         get_client()
         .table("subscriptions")
-        .update({"status": "unsubscribed", "updated_at": _now_iso()})
-        .eq("id", subscription_id)
+        .delete()
+        .eq("status", "pending")
+        .lt("created_at", cutoff.isoformat())
         .execute()
     )
-    rows = res.data or []
-    return rows[0] if rows else None
+    return len(res.data or [])
 
 
 def confirmed_subscriptions_for_zone(ward: str, section: str) -> list[dict[str, Any]]:
