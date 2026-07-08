@@ -56,16 +56,37 @@ def _unsubscribe_headers(unsubscribe_url: str) -> dict[str, str]:
     }
 
 
+def _text_footer(unsubscribe_url: str) -> str:
+    """Plain-text mirror of the HTML footer."""
+    settings = get_settings()
+    return (
+        "--\n"
+        "Chicago street-sweeping reminders from sweepdreams.org\n"
+        f"Unsubscribe: {unsubscribe_url}\n"
+        f"{settings.email_sender_address}\n"
+    )
+
+
 def send_email(
-    to: str, subject: str, html: str, extra_headers: dict[str, str] | None = None
+    to: str,
+    subject: str,
+    html: str,
+    text: str | None = None,
+    extra_headers: dict[str, str] | None = None,
 ) -> bool:
-    """Send one email. Returns True on success. Never logs the raw address."""
+    """Send one email. Returns True on success. Never logs the raw address.
+
+    ``text`` is the plain-text alternative; HTML-only mail scores worse with
+    spam filters, so every sender below provides one.
+    """
     settings = get_settings()
     if not settings.email_enabled:
         logger.warning("Resend not configured; would send '%s' to %s", subject, mask_email(to))
         return False
 
     payload: dict = {"from": settings.email_from, "to": [to], "subject": subject, "html": html}
+    if text:
+        payload["text"] = text
     if extra_headers:
         payload["headers"] = extra_headers
 
@@ -96,8 +117,23 @@ def send_confirmation_email(
         confirm_url=confirm_url,
         unsubscribe_url=unsubscribe_url,
     )
+    text = (
+        f"You asked to be reminded before street sweeping in {zone_label(ward, section)}.\n"
+        "\n"
+        "Confirm your reminders:\n"
+        f"{confirm_url}\n"
+        "\n"
+        "You'll get an email ahead of each sweep, as many days in advance as you chose.\n"
+        "\n"
+        "If you didn't request this, ignore this email and you'll never hear from us again.\n"
+        "\n" + _text_footer(unsubscribe_url)
+    )
     return send_email(
-        to, "Confirm your SweepDreams reminders", html, _unsubscribe_headers(unsubscribe_url)
+        to,
+        "Confirm your SweepDreams reminders",
+        html,
+        text=text,
+        extra_headers=_unsubscribe_headers(unsubscribe_url),
     )
 
 
@@ -110,8 +146,23 @@ def send_zone_change_confirm_email(
         confirm_url=confirm_url,
         unsubscribe_url=unsubscribe_url,
     )
+    text = (
+        f"Someone (hopefully you) asked to move your reminders to {zone_label(ward, section)}.\n"
+        "\n"
+        "Confirm the change:\n"
+        f"{confirm_url}\n"
+        "\n"
+        "Until then your reminders keep following your current zone.\n"
+        "\n"
+        "Didn't request this? Ignore this email and nothing changes.\n"
+        "\n" + _text_footer(unsubscribe_url)
+    )
     return send_email(
-        to, "Confirm your SweepDreams zone change", html, _unsubscribe_headers(unsubscribe_url)
+        to,
+        "Confirm your SweepDreams zone change",
+        html,
+        text=text,
+        extra_headers=_unsubscribe_headers(unsubscribe_url),
     )
 
 
@@ -121,8 +172,22 @@ def send_manage_link_email(to: str, manage_url: str, unsubscribe_url: str) -> bo
         manage_url=manage_url,
         unsubscribe_url=unsubscribe_url,
     )
+    text = (
+        "Here's your private link to update your zone or unsubscribe. It's just for you,\n"
+        "so keep it handy.\n"
+        "\n"
+        "Manage your reminders:\n"
+        f"{manage_url}\n"
+        "\n"
+        "If you didn't request this, ignore this email and nothing changes.\n"
+        "\n" + _text_footer(unsubscribe_url)
+    )
     return send_email(
-        to, "Your SweepDreams manage link", html, _unsubscribe_headers(unsubscribe_url)
+        to,
+        "Your SweepDreams manage link",
+        html,
+        text=text,
+        extra_headers=_unsubscribe_headers(unsubscribe_url),
     )
 
 
@@ -175,5 +240,16 @@ def send_reminder_email(
         manage_url=manage_url,
         unsubscribe_url=unsubscribe_url,
     )
+    text = (
+        f"Street sweeping for {zone_label(ward, section)} is scheduled for {dates_str}.\n"
+        "\n"
+        "Park off the posted side to skip the $60 ticket.\n"
+        "\n"
+        "Wrong zone, or want to stop these? Manage your reminders:\n"
+        f"{manage_url}\n"
+        "\n" + _text_footer(unsubscribe_url)
+    )
     subject = f"Street sweeping {lead_phrase}: {format_date(sweep_dates[0])}"
-    return send_email(to, subject, html, _unsubscribe_headers(unsubscribe_url))
+    return send_email(
+        to, subject, html, text=text, extra_headers=_unsubscribe_headers(unsubscribe_url)
+    )
