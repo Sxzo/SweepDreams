@@ -6,9 +6,9 @@ Live at [sweepdreams.org](https://sweepdreams.org).
 
 ## Why this exists
 
-SweepDreams started with a bright-orange envelope under a windshield wiper. I came back from work one day and found a City of Chicago **STREET CLEANING** violation on my car. Sixty dollars, because the sweepers had rolled down my block that morning and I had no idea they were coming. The schedule is public data, but nobody checks a city dataset before leaving for work every morning.
+SweepDreams started with me waking up in the morning to a $60 sweeping ticket lying in wait for me on my windshield. I was working late the night before and never stopped to notice the orange flyer hanging on the tree at the end of my block. With a promise to myself that I'd never give another involuntary $60 donation to the city, I found the motivation to build SweepDreams. 
 
-So now the schedule checks itself. Type in your address once, and SweepDreams emails you before every sweep on your block. Move the car, go back to bed.
+This project is inspired by https://www.wethesweeple.com/. This is a different take on sweeping notifications with an equally open source codebase and a much lower cost run rate. 
 
 ## What it does
 
@@ -56,7 +56,7 @@ search works; subscribing needs Supabase + Resend).
 
 Tests and lint: `pytest`, `ruff check .`, `black --check .` (also run in CI).
 
-## Deploy your own
+## Infra Deployment
 
 1. **Supabase**: create a free project and run
    [`supabase/schema.sql`](supabase/schema.sql) in the SQL editor. Row Level
