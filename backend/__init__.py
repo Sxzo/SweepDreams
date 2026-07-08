@@ -1,0 +1,1 @@
+"""SweepDreams Flask application package."""

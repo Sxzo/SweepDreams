@@ -1,0 +1,85 @@
+/* Sweep Dreams — Color tokens
+   Built on the Chicago flag: sky-blue bars, six-pointed star red, white field.
+   System logic:  NAVY/NIGHT = action & text · SKY = brand accent, links, map ·
+                  RED = the ticket / alert · GREEN = protected / confirmed. */
+
+:root {
+  /* ---- Chicago sky blue (brand accent scale) ---- */
+  --sky-50:  #ECF7FD;
+  --sky-100: #D4EEFA;
+  --sky-200: #AEDFF4;
+  --sky-300: #7FCBEC;
+  --sky-400: #41B6E6;   /* Chicago flag light blue (Pantone 298) */
+  --sky-500: #1E9FD6;
+  --sky-600: #1583B6;
+  --sky-700: #146A93;
+
+  /* ---- Night / ink navy (action + text) ---- */
+  --ink-900: #0E2238;   /* Sweep Dreams "night" — primary text & primary buttons */
+  --ink-800: #1A3148;
+  --ink-700: #2E4257;
+  --ink-600: #45596E;
+  --ink-500: #5B7185;   /* secondary text */
+  --ink-400: #8194A5;
+  --ink-300: #9DB0C0;   /* placeholder / muted */
+  --ink-200: #C7D4DF;
+  --ink-100: #E2EAF0;   /* hairline borders */
+
+  /* ---- Surfaces ---- */
+  --white:    #FFFFFF;
+  --cloud-50: #FAFCFE;
+  --cloud-100:#F4F8FB;  /* page background */
+  --cloud-200:#EAF1F6;
+
+  /* ---- Chicago red (the ticket / alert) ---- */
+  --red-50:  #FCEBEF;
+  --red-100: #F7CCD6;
+  --red-400: #E03A5B;
+  --red-500: #BA0C2F;   /* Chicago flag red (Pantone 200) */
+  --red-600: #97091F;
+
+  /* ---- Protected / success (calm civic green) ---- */
+  --green-50:  #E8F6EF;
+  --green-500: #1F8A5B;
+  --green-600: #15704A;
+
+  /* ---- Star gold (six-pointed star highlight, used sparingly) ---- */
+  --gold-400: #F4C44A;
+  --gold-500: #E7AE2A;
+
+  /* ---- Ticket orange (the iconic Chicago violation-notice band) ----
+     The object color of "the ticket". Powers the TicketStub parody and
+     ticket-themed moments. Distinct from civic --red (which means alert). */
+  --ticket-orange:      #E8531C;
+  --ticket-orange-deep: #C5430F;
+  --ticket-paper:       #FBFAF6;   /* warm receipt white */
+  --ticket-ink:         #1A1A1A;   /* near-black printer ink */
+
+  /* ===== Semantic aliases ===== */
+  --bg-page:        var(--cloud-100);
+  --bg-page-night:  var(--ink-900);
+  --surface-card:   var(--white);
+  --surface-sunk:   var(--cloud-100);
+  --surface-tint:   var(--sky-50);
+
+  --text-strong:    var(--ink-900);
+  --text-body:      var(--ink-700);
+  --text-muted:     var(--ink-500);
+  --text-faint:     var(--ink-300);
+  --text-on-dark:   var(--white);
+  --text-link:      var(--sky-600);
+
+  --border-subtle:  var(--ink-100);
+  --border-strong:  var(--ink-200);
+  --border-focus:   var(--sky-400);
+
+  --action:         var(--ink-900);   /* primary button bg */
+  --action-hover:   var(--ink-800);
+  --accent:         var(--sky-400);   /* brand accent */
+  --accent-strong:  var(--sky-500);
+
+  --alert:          var(--red-500);   /* ticket / danger */
+  --alert-bg:       var(--red-50);
+  --protected:      var(--green-500); /* confirmed / safe */
+  --protected-bg:   var(--green-50);
+}

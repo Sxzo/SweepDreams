@@ -1,0 +1,35 @@
+{#
+  Email-safe building blocks. Pure table + inline-style markup so the design
+  system survives Gmail/Outlook/Apple Mail (no CSS variables, no SVG).
+#}
+
+{% macro button(href, label, variant="primary") -%}
+  {%- if variant == "alert" -%}
+    {%- set bg = "#ba0c2f" -%}{%- set border = "#9c0a28" -%}{%- set fg = "#ffffff" -%}
+  {%- elif variant == "secondary" -%}
+    {%- set bg = "#ffffff" -%}{%- set border = "#0e2238" -%}{%- set fg = "#0e2238" -%}
+  {%- else -%}
+    {%- set bg = "#0e2238" -%}{%- set border = "#0a1928" -%}{%- set fg = "#ffffff" -%}
+  {%- endif -%}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 4px 0;">
+  <tr>
+    <td align="center" bgcolor="{{ bg }}" style="border-radius: 10px;">
+      <!--[if mso]>
+      <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ href }}" style="height:48px;v-text-anchor:middle;width:280px;" arcsize="21%" strokecolor="{{ border }}" fillcolor="{{ bg }}">
+      <w:anchorlock/>
+      <center style="color:{{ fg }};font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;font-size:16px;font-weight:700;">{{ label }}</center>
+      </v:roundrect>
+      <![endif]-->
+      <!--[if !mso]><!-- -->
+      <a
+        href="{{ href }}"
+        style="display: inline-block; background-color: {{ bg }}; border: {% if variant == 'secondary' %}1.5px{% else %}1px{% endif %} solid {{ border }}; border-radius: 10px; color: {{ fg }}; font-family: 'Hanken Grotesk', Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 700; line-height: 1; padding: {% if variant == 'secondary' %}14.5px 28px{% else %}16px 28px{% endif %}; text-decoration: none; mso-padding-alt: 0;"
+        >{{ label }}</a
+      >
+      <!--<![endif]-->
+    </td>
+  </tr>
+</table>
+{%- endmacro %}
+
+

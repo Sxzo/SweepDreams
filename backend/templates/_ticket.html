@@ -1,0 +1,72 @@
+{# The parody Chicago violation notice. Two variants: the dreaded "violation"
+   and the "protected" flip. Ported from design-system/ui_kits/web/ticket.jsx. #}
+
+{% macro ticket_stub(variant='protected', ward=32, location='1833 W Evergreen Ave', date='Tue 4/9/2024', time='7:00 AM', issue_no='SD-9201810457') -%}
+{% if variant == 'violation' %}
+  {% set band_title = 'City of Chicago' %}
+  {% set band_sub = 'VIOLATION\u00A0NOTICE' %}
+  {% set preamble = ['*** VIOLATION SUPPORTED BY', '*** PHOTOGRAPHS. VIEW PARKING', '*** CITYOFCHICAGO.ORG/FINANCE'] %}
+  {% set status = 'UNPAID' %}
+  {% set code_main = 'Code: 0964040B' %}
+  {% set code_sub = 'STREET CLEANING' %}
+  {% set due_old = none %}
+  {% set due_now = '$60.00' %}
+{% else %}
+  {% set band_title = 'Sweep\u00A0Dreams' %}
+  {% set band_sub = 'NON\u2011VIOLATION\u00A0NOTICE' %}
+  {% set preamble = ['*** NO ACTION REQUIRED.', "*** WE'LL EMAIL BEFORE EVERY SWEEP.", '*** SWEEPDREAMS.ORG'] %}
+  {% set status = 'PROTECTED' %}
+  {% set code_main = 'Code: SWEPT\u00A0&\u00A0CLEAR' %}
+  {% set code_sub = 'STREET SWEEPING: COVERED' %}
+  {% set due_old = '$60.00' %}
+  {% set due_now = '$0.00' %}
+{% endif %}
+<div class="ticket ticket--{{ variant }}">
+  <div class="ticket__band">
+    <div class="ticket__band-title">{{ band_title }}</div>
+    <div class="ticket__band-sub">{{ band_sub }}</div>
+  </div>
+  <div class="ticket__preamble">
+    {% for line in preamble %}{{ line }}<br />{% endfor %}
+  </div>
+  <div class="ticket__grid">
+    <div class="ticket__row ticket__row--3">
+      <div class="ticket__cell"><div class="ticket__lbl">Issue No</div><div class="ticket__val">{{ issue_no }}</div></div>
+      <div class="ticket__cell"><div class="ticket__lbl">Date</div><div class="ticket__val">{{ date }}</div></div>
+      <div class="ticket__cell"><div class="ticket__lbl">Time</div><div class="ticket__val">{{ time }}</div></div>
+    </div>
+    <div class="ticket__row ticket__row--2">
+      <div class="ticket__cell"><div class="ticket__lbl">Status</div><div class="ticket__val ticket__val--status">{{ status }}</div></div>
+      <div class="ticket__cell"><div class="ticket__lbl">Zone Assignment</div><div class="ticket__val ticket__val--lg">Ward {{ ward }}</div></div>
+    </div>
+    <div class="ticket__loc"><div class="ticket__lbl">Location</div><div class="ticket__val ticket__val--lg">{{ location }}</div></div>
+    <div class="ticket__code">
+      <div class="ticket__code-main">{{ code_main }}</div>
+      <div class="ticket__code-sub">{{ code_sub }}</div>
+    </div>
+  </div>
+  <div class="ticket__due">
+    <span class="ticket__due-label">Due Now:</span>
+    {% if due_old %}<span class="ticket__due-old">{{ due_old }}</span>{% endif %}
+    <span class="ticket__due-now">{{ due_now }}</span>
+  </div>
+  <div class="ticket__barcode"><span>9201810457&nbsp;0</span></div>
+</div>
+{%- endmacro %}
+
+{# Tear: renders the violation ticket as two clip-path halves that fling apart,
+   revealing the children. JS toggles `.is-torn` on the wrapper. #}
+{% macro ticket_tear(ward=32, location='1833 W Evergreen Ave', reveal_title="You're covered.") -%}
+<div class="tear" id="tear">
+  <div class="tear__reveal">
+    <div>
+      {% from "_icons.html" import star %}
+      {{ star(44, 'var(--gold-400)') }}
+      <div class="tear__reveal-title" style="margin-top: 12px;">{{ reveal_title }}</div>
+    </div>
+  </div>
+  <div class="tear__measure">{{ ticket_stub('violation', ward=ward, location=location) }}</div>
+  <div class="tear__half tear__half--top">{{ ticket_stub('violation', ward=ward, location=location) }}</div>
+  <div class="tear__half tear__half--bottom">{{ ticket_stub('violation', ward=ward, location=location) }}</div>
+</div>
+{%- endmacro %}

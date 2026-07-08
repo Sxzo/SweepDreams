@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Sweep Dreams · Never wake up to a ticket{% endblock %}</title>
+    <meta
+      name="description"
+      content="Free reminders before Chicago street sweeping, so you never wake up to a $60 ticket."
+    />
+    <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml" />
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any" />
+    <link rel="icon" href="{{ url_for('static', filename='favicon-32x32.png') }}" type="image/png" sizes="32x32" />
+    <link rel="icon" href="{{ url_for('static', filename='favicon-16x16.png') }}" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}" />
+    <meta name="theme-color" content="#0E2238" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css"
+      integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK"
+      crossorigin=""
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    {% import "_icons.html" as ui %}
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a href="{{ url_for('index') }}" class="logo-link">{{ ui.logo(22) }}</a>
+        <nav class="site-nav">
+          <a class="nav-link" href="{{ url_for('manage') }}">Manage alerts</a>
+          <a id="nav-slice" class="ticket-nav" href="{{ url_for('slice_ticket') }}" aria-label="Slice a ticket">
+            <span class="ticket-nav__band" aria-hidden="true">VIOLATION</span>
+            <span class="ticket-nav__body">Slice a ticket</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main>{% block content %}{% endblock %}</main>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        {{ ui.logo(18) }}
+        <p>
+          A free, unofficial neighbor project for Chicago. We only email about sweeping. Built with
+          open Chicago data on <a href="https://github.com/Sxzo/SweepDreams" rel="noopener">GitHub</a>.
+          <a class="site-footer__fineprint" href="{{ url_for('fine_print') }}">The fine print</a>.
+        </p>
+      </div>
+    </footer>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script
+      src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"
+      integrity="sha384-5+cfbwT0iiub6VsQAdn6yz16nr6sDiQoHx6tm4O8OVYXHYOxcffFmCJBL0dgdvGp"
+      crossorigin=""
+    ></script>
+    <script
+      src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js"
+      integrity="sha384-LIxE/QjpJKC2A91yD40ZisdYtFbgAjl58jqpo9/MUZNgwhqsTfzwrTlqv6nDdzzB"
+      crossorigin=""
+    ></script>
+    <script src="{{ url_for('static', filename='maps.js') }}"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

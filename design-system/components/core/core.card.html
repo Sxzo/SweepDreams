@@ -1,0 +1,54 @@
+<!-- @dsCard group="Components" viewport="700x300" name="Core — Buttons & Forms" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../../styles.css" />
+<style>
+  body { margin: 0; padding: 24px; background: var(--white); font-family: var(--font-sans); }
+  .stack { display: flex; flex-direction: column; gap: 18px; }
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .lbl { font: 700 11px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-400); width: 100%; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { Button, TextField, Badge, Switch } = window.SweepDreamsDesignSystem_911a8d;
+    function Demo() {
+      const [on, setOn] = React.useState(true);
+      return (
+        <div className="stack">
+          <div className="row">
+            <span className="lbl">Buttons</span>
+            <Button variant="primary">Watch my block</Button>
+            <Button variant="accent">Find my ward</Button>
+            <Button variant="secondary">Edit alerts</Button>
+            <Button variant="danger">Stop alerts</Button>
+            <Button variant="ghost">Cancel</Button>
+            <Button variant="primary" disabled>Disabled</Button>
+          </div>
+          <div className="row">
+            <span className="lbl">Badges & Switch</span>
+            <Badge tone="protected" dot>Protected</Badge>
+            <Badge tone="alert" dot>Sweeping tomorrow</Badge>
+            <Badge tone="sky">Tue · 9–12</Badge>
+            <Badge tone="neutral">No alerts yet</Badge>
+            <Switch checked={on} onChange={setOn} label="Email reminders" />
+          </div>
+          <div className="row">
+            <span className="lbl">Fields</span>
+            <div style={{width:300}}><TextField label="Email address" placeholder="you@email.com" type="email" /></div>
+            <div style={{width:300}}><TextField label="Street address" placeholder="2100 W Belmont Ave" error="Enter a Chicago address" /></div>
+          </div>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+  </script>
+</body>
+</html>

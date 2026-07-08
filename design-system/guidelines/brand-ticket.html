@@ -1,0 +1,49 @@
+<!-- @dsCard group="Brand" viewport="700x560" name="The ticket, flipped" subtitle="Parody violation notice — tap to tear it up" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../styles.css" />
+<style>
+  body { margin: 0; padding: 32px; background: var(--cloud-100); font-family: var(--font-sans); }
+  .wrap { display: flex; align-items: center; gap: 48px; }
+  .side { max-width: 240px; }
+  .side h3 { font: 800 22px/1.1 var(--font-sans); letter-spacing: -0.02em; color: var(--ink-900); margin: 0 0 10px; }
+  .side p { font: 400 14px/1.55 var(--font-sans); color: var(--ink-600); margin: 0 0 18px; }
+  .swatch { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .chip { width: 36px; height: 36px; border-radius: 8px; background: var(--ticket-orange); }
+  .hex { font: 700 12px/1.3 var(--font-mono); color: var(--ink-700); }
+  button { font: 600 14px/1 var(--font-sans); color: #fff; background: var(--ink-900); border: none; padding: 12px 18px; border-radius: 10px; cursor: pointer; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../_ds_bundle.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { TicketTear, StarMark } = window.SweepDreamsDesignSystem_911a8d;
+    function Demo() {
+      const [torn, setTorn] = React.useState(false);
+      return (
+        <div className="wrap">
+          <div className="side">
+            <h3>The ticket, flipped.</h3>
+            <p>Chicago's $60 street-cleaning notice, reborn as good news: NON-VIOLATION, $0.00 due. Faithful down to the orange band and barcode.</p>
+            <button onClick={() => setTorn(t => !t)}>{torn ? 'Reset ticket' : 'Tear it up'}</button>
+            <div className="swatch"><div className="chip"></div><span className="hex">--ticket-orange&nbsp;#E8531C</span></div>
+          </div>
+          <TicketTear torn={torn} width={300}>
+            <div>
+              <StarMark size={40} color="var(--gold-400)" style={{ margin: '0 auto 10px' }} />
+              <div style={{ font: '800 26px/1.1 var(--font-sans)', letterSpacing: '-0.02em', color: 'var(--ink-900)' }}>You're covered.</div>
+            </div>
+          </TicketTear>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+  </script>
+</body>
+</html>

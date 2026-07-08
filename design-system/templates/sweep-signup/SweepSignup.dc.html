@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<!-- @template name="Sweep signup hero" description="Address-to-email signup hero in the Sweep Dreams brand — headline, address field, CTA, ward preview" -->
+<helmet>
+  <script src="./ds-base.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap');
+    body { margin: 0; background: #F4F8FB; }
+  </style>
+</helmet>
+
+<section style="max-width:1140px;margin:0 auto;padding:56px 24px;font-family:'Hanken Grotesk',sans-serif;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:56px;">
+    <x-import component-from-global-scope="SweepDreamsDesignSystem_911a8d.Logo" size="22" tone="night" hint-size="200px,32px"></x-import>
+    <x-import component-from-global-scope="SweepDreamsDesignSystem_911a8d.Button" variant="ghost" size="sm" hint-size="120px,38px">Edit alerts</x-import>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.05fr 0.95fr;gap:56px;align-items:center;">
+    <div>
+      <div style="font:700 12px/1 'JetBrains Mono',monospace;letter-spacing:0.14em;text-transform:uppercase;color:#146A93;">Chicago street sweeping · April–November</div>
+      <h1 style="font-weight:800;font-size:60px;line-height:1.02;letter-spacing:-0.035em;color:#0E2238;margin:18px 0 0;">Sweep dreams,<br>not <span style="color:#1E9FD6;">tickets.</span></h1>
+      <p style="font-weight:400;font-size:18px;line-height:1.55;color:#45596E;margin:20px 0 0;max-width:460px;">Tell us your address. We'll email you the night before street sweeping comes down your block. Move the car, go back to bed.</p>
+
+      <div style="display:flex;gap:10px;margin-top:28px;max-width:480px;">
+        <div style="flex:1;">
+          <x-import component-from-global-scope="SweepDreamsDesignSystem_911a8d.TextField" placeholder="Enter your Chicago address" size="lg" hint-size="100%,56px"></x-import>
+        </div>
+        <x-import component-from-global-scope="SweepDreamsDesignSystem_911a8d.Button" variant="primary" size="lg" hint-size="150px,56px">Find my ward</x-import>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:16px;margin-top:18px;">
+        <x-import component-from-global-scope="SweepDreamsDesignSystem_911a8d.Badge" tone="protected" dot="{{ true }}" hint-size="120px,26px">Free forever</x-import>
+        <span style="font:500 14px/1 'Hanken Grotesk',sans-serif;color:#8194A5;">No account · No spam · Unsubscribe anytime</span>
+      </div>
+    </div>
+
+    <x-import component-from-global-scope="SweepDreamsDesignSystem_911a8d.Card" tone="light" pad="28px" hint-size="100%,300px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;">
+        <x-import component-from-global-scope="SweepDreamsDesignSystem_911a8d.WardBadge" ward="32" size="lg" hint-size="140px,46px"></x-import>
+        <x-import component-from-global-scope="SweepDreamsDesignSystem_911a8d.Badge" tone="sky" hint-size="140px,26px">Tue · 9–12 · even</x-import>
+      </div>
+      <h3 style="font:700 16px/1 'Hanken Grotesk',sans-serif;color:#0E2238;margin:0 0 14px;">Next sweeps</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;gap:14px;padding:12px 14px;background:#FCEBEF;border:1px solid #F7CCD6;border-radius:14px;">
+          <div style="text-align:center;min-width:42px;"><div style="font:700 12px/1 'JetBrains Mono',monospace;color:#BA0C2F;text-transform:uppercase;">TUE</div><div style="font:800 18px/1.1 'Hanken Grotesk',sans-serif;color:#0E2238;">14</div></div>
+          <div style="flex:1;"><div style="font:600 14px/1.2 'Hanken Grotesk',sans-serif;color:#0E2238;">9 AM – 12 PM</div><div style="font:500 13px/1.2 'Hanken Grotesk',sans-serif;color:#5B7185;">Even side · Apr</div></div>
+          <x-import component-from-global-scope="SweepDreamsDesignSystem_911a8d.Badge" tone="alert" hint-size="80px,26px">Next up</x-import>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;padding:12px 14px;background:#F4F8FB;border:1px solid #E2EAF0;border-radius:14px;">
+          <div style="text-align:center;min-width:42px;"><div style="font:700 12px/1 'JetBrains Mono',monospace;color:#8194A5;text-transform:uppercase;">TUE</div><div style="font:800 18px/1.1 'Hanken Grotesk',sans-serif;color:#0E2238;">12</div></div>
+          <div style="flex:1;"><div style="font:600 14px/1.2 'Hanken Grotesk',sans-serif;color:#0E2238;">9 AM – 12 PM</div><div style="font:500 13px/1.2 'Hanken Grotesk',sans-serif;color:#5B7185;">Even side · May</div></div>
+        </div>
+      </div>
+    </x-import>
+  </div>
+</section>
+
+</x-dc>
+</body>
+</html>

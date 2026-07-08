@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_ticket.html" import ticket_stub %}
+{% import "_icons.html" as ui %}
+
+{% block title %}Slice the ticket · Sweep Dreams{% endblock %}
+
+{% block content %}
+<section class="slice-page" aria-labelledby="slice-title">
+  <div class="slice-page__intro">
+    <div class="eyebrow">Unofficial ticket disposal</div>
+    <h1 id="slice-title">Slice the ticket.</h1>
+    <p>Drag fast through the notice three times. The city can keep the paperwork.</p>
+  </div>
+
+  <div
+    class="slice-stage"
+    data-slice-stage
+    aria-label="Interactive parking ticket slicing game"
+  >
+    <canvas class="slice-stage__slashes" data-slice-canvas aria-hidden="true"></canvas>
+
+    <div class="slice-stage__ticket" data-slice-ticket>
+      {{ ticket_stub('violation', ward=32, location='1833 W Evergreen Ave', date='Tue 4/9/2024', time='9:00 AM') }}
+    </div>
+
+    <div class="slice-stage__message" data-slice-message aria-live="polite">
+      <div class="slice-stage__star" aria-hidden="true">{{ ui.star(34, 'var(--gold-400)') }}</div>
+      <strong>Nice cut.</strong>
+      <span>$60.00 never stood a chance.</span>
+    </div>
+  </div>
+
+  <div class="slice-page__actions">
+    <button class="btn btn--primary" type="button" data-slice-reset>Reset ticket</button>
+    <a class="btn btn--secondary" href="{{ url_for('find') }}">Find my ward</a>
+  </div>
+
+  <p class="slice-page__hint">Mouse, finger, or trackpad all work. Lift between cuts for best results.</p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='slice-ticket.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,39 @@
+name: Send reminders
+
+# Runs daily to email subscribers ahead of their street sweep, at each
+# subscriber's chosen lead time (1-3 days before).
+# 14:00 UTC = 9:00 AM CDT (Chicago is UTC-5 during sweeping season, Apr-Nov).
+on:
+  schedule:
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Override target date (YYYY-MM-DD)"
+        required: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Send reminders
+        env:
+          FLASK_SECRET_KEY: ${{ secrets.FLASK_SECRET_KEY }}
+          PUBLIC_BASE_URL: ${{ secrets.PUBLIC_BASE_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          EMAIL_SENDER_ADDRESS: ${{ secrets.EMAIL_SENDER_ADDRESS }}
+        run: |
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            python scripts/send_reminders.py --date "${{ github.event.inputs.date }}"
+          else
+            python scripts/send_reminders.py
+          fi

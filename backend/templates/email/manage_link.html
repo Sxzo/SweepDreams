@@ -1,0 +1,24 @@
+{% extends "_layout.html" %}
+{% import "_macros.html" as ui %}
+
+{% block title %}Your Sweep Dreams manage link{% endblock %}
+{% block preheader %}Your private link to update your zone or unsubscribe.{% endblock %}
+
+{% block content %}
+<p style="margin: 0 0 12px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #1c8ec0;">
+  Your private link
+</p>
+<h1 style="margin: 0 0 16px; font-family: 'Hanken Grotesk', Helvetica, Arial, sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; color: #0e2238;">
+  Manage your reminders
+</h1>
+<p style="margin: 0 0 24px; font-size: 16px; line-height: 1.55; color: #44515f;">
+  Here's your private link to update your zone or unsubscribe. It's just for you, so keep it
+  handy.
+</p>
+
+{{ ui.button(manage_url, "Manage my reminders", "primary") }}
+
+<p style="margin: 24px 0 0; font-size: 13px; line-height: 1.55; color: #6b7c8f;">
+  If you didn't request this, ignore this email and nothing changes.
+</p>
+{% endblock %}

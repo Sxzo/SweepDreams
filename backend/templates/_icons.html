@@ -1,0 +1,54 @@
+{# Inline icon set. Lucide line icons (2px stroke, currentColor) + the Chicago
+   six-pointed brand star. Mirrors design-system/ui_kits/web/icons.jsx. #}
+
+{% macro icon(name, size=20) -%}
+<span class="icon" style="width: {{ size }}px; height: {{ size }}px;" aria-hidden="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    {%- if name == 'map-pin' -%}
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" />
+    {%- elif name == 'arrow-right' -%}
+      <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+    {%- elif name == 'search' -%}
+      <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+    {%- elif name == 'mail' -%}
+      <rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    {%- elif name == 'moon' -%}
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+    {%- elif name == 'bell' -%}
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" />
+    {%- elif name == 'check-circle' -%}
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" />
+    {%- elif name == 'pencil' -%}
+      <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" /><path d="m15 5 4 4" />
+    {%- elif name == 'calendar' -%}
+      <rect width="18" height="18" x="3" y="4" rx="2" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h18" />
+    {%- elif name == 'check' -%}
+      <path d="M20 6 9 17l-5-5" />
+    {%- elif name == 'clock' -%}
+      <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+    {%- elif name == 'arrow-left' -%}
+      <path d="m12 19-7-7 7-7" /><path d="M19 12H5" />
+    {%- endif -%}
+  </svg>
+</span>
+{%- endmacro %}
+
+{% macro star(size=22, color='var(--sky-400)') -%}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 100 100" style="display: block; flex: none;" aria-hidden="true">
+  <path d="M50 2 L61 31 L91.6 26 L72 50 L91.6 74 L61 69 L50 98 L39 69 L8.4 74 L28 50 L8.4 26 L39 31 Z" fill="{{ color }}" />
+</svg>
+{%- endmacro %}
+
+{% macro logo(size=22) -%}
+<span class="logo">
+  {{ star((size * 1.25) | round | int, 'var(--sky-400)') }}
+  <span class="logo__text" style="font-size: {{ size }}px;">Sweep&nbsp;Dreams</span>
+</span>
+{%- endmacro %}
+
+{% macro ward_badge(ward, size='md', night=False) -%}
+<span class="ward-badge{{ ' ward-badge--lg' if size == 'lg' }}{{ ' ward-badge--night' if night }}">
+  {{ star(20 if size == 'lg' else 16, 'var(--sky-300)' if night else 'var(--sky-500)') }}
+  <span class="ward-badge__label">Ward {{ ward }}</span>
+</span>
+{%- endmacro %}

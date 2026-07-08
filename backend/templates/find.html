@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% from "_map.html" import ward_map %}
+{% import "_icons.html" as ui %}
+{% block title %}Find your ward · Sweep Dreams{% endblock %}
+{% block content %}
+
+<!-- ============ VIEW: Search ============ -->
+<section id="view-search" class="container find-main" data-view>
+  <div class="find-lookup">
+    <div class="eyebrow">Chicago street sweeping · April-November</div>
+    <h1 class="find-title">Get street sweeping alerts before the ticket.</h1>
+    <p class="find-lede">
+      Enter your address. We'll match it to Chicago's street-sweeping schedule and notify you
+      before your block is posted.
+    </p>
+
+    <form id="search-form" class="find-search" autocomplete="off">
+      <div class="field field--lg">
+        <label class="field__label" for="address">Chicago address</label>
+        <div class="field__control">
+          {{ ui.icon('map-pin', 18) }}
+          <input id="address" name="address" type="text" placeholder="1234 W Somewhere St"
+            autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"
+            aria-controls="suggestions" required />
+        </div>
+        <ul id="suggestions" class="suggest-list" role="listbox" hidden></ul>
+      </div>
+      <button type="submit" class="btn btn--primary btn--lg" id="search-btn">
+        Find my ward {{ ui.icon('arrow-right', 18) }}
+      </button>
+    </form>
+    <p class="find-manage-link">
+      Already signed up? <a href="{{ url_for('manage') }}">Manage alerts</a>
+    </p>
+    <p id="search-error" class="field__hint field--error" hidden></p>
+    <div class="find-trust">
+      <span class="badge badge--protected"><span class="badge__dot"></span>Free forever</span>
+      <span class="find-trust__note">No account · No spam · City schedule data</span>
+    </div>
+  </div>
+
+  <div class="find-map-preview" aria-label="Map preview">
+    {{ ward_map('', 520, 'find-map-canvas') }}
+  </div>
+
+  <p class="find-data-note">
+    Chicago collected $11.4M from street-cleaning tickets in 2020.
+    Signing up for alerts costs $0.00.
+    Sources:
+    <a href="https://chicagoreader.com/news-politics/why-sweep-the-streets/" target="_blank" rel="noopener">Chicago Reader</a>,
+    <a href="https://www.chicago.gov/city/en/depts/fin/provdrs/parking_and_redlightcitationadministration/supp_info/ParkingStandingandComplianceViolations.html" target="_blank" rel="noopener">City violation schedule</a>.
+  </p>
+</section>
+
+<!-- ============ VIEW: Result ============ -->
+<section id="view-result" class="container result-main" data-view hidden>
+  <a class="back-link" data-go="search">{{ ui.icon('arrow-left', 16) }} Back</a>
+  <div class="result-grid">
+    <div class="result-summary">
+      <div>
+        <div class="eyebrow">Match found</div>
+        <h2 id="result-heading">Ward</h2>
+        <p class="result-address">
+          {{ ui.icon('map-pin', 16) }} <span id="result-address"></span>
+        </p>
+      </div>
+      <span class="ward-badge result-countdown" id="result-countdown">
+        {{ ui.icon('clock', 15) }}
+        <span class="ward-badge__label" id="result-countdown-label">Next sweep</span>
+      </span>
+    </div>
+
+    <div class="result-map-panel" id="result-map">{{ ward_map('', 460, 'result-map-canvas') }}</div>
+
+    <div class="card notify-card" id="notify-card">
+      <div class="notify-card__head">
+        <div>
+          <div class="eyebrow">Notify me</div>
+          <h2>Pick your nudge</h2>
+        </div>
+        <span class="badge badge--protected"><span class="badge__dot"></span>Free</span>
+      </div>
+
+      <div class="notify-tabs" role="tablist" aria-label="Notification options">
+        <button type="button" class="notify-tab is-active" id="notify-tab-email" data-notify-tab="email" role="tab" aria-selected="true" aria-controls="notify-panel-email">
+          {{ ui.icon('mail', 17) }} Email alerts
+        </button>
+        <button type="button" class="notify-tab" id="notify-tab-ics" data-notify-tab="ics" role="tab" aria-selected="false" aria-controls="notify-panel-ics">
+          {{ ui.icon('calendar', 17) }} Calendar
+        </button>
+        <span class="notify-tab notify-tab--disabled" aria-disabled="true">
+          {{ ui.icon('bell', 17) }} Texts soon
+        </span>
+      </div>
+
+      <div class="notify-panel is-active" id="notify-panel-email" data-notify-panel="email" role="tabpanel" aria-labelledby="notify-tab-email">
+        <p class="notify-panel__copy">
+          We'll email you before each sweep — pick how far ahead below. That's it.
+        </p>
+        <form id="subscribe-form" autocomplete="off">
+          <input type="hidden" id="ward" name="ward" />
+          <input type="hidden" id="section" name="section" />
+
+          <!-- Honeypot: hidden from humans, bots tend to fill it. -->
+          <div class="hp" aria-hidden="true">
+            <label for="website">Website</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="field" id="email-field">
+            <label class="field__label" for="email">Email address</label>
+            <div class="field__control">
+              {{ ui.icon('mail', 18) }}
+              <input id="email" name="email" type="email" placeholder="you@email.com" required />
+            </div>
+            <p class="field__hint" id="email-error" hidden></p>
+          </div>
+
+          <fieldset class="lead-select" aria-label="How many days before a sweep to remind you">
+            <legend class="field__label">Remind me</legend>
+            <div class="lead-select__options">
+              <label class="lead-opt">
+                <input type="radio" name="days_before" value="1" checked />
+                <span>1 day before</span>
+              </label>
+              <label class="lead-opt">
+                <input type="radio" name="days_before" value="2" />
+                <span>2 days</span>
+              </label>
+              <label class="lead-opt">
+                <input type="radio" name="days_before" value="3" />
+                <span>3 days</span>
+              </label>
+            </div>
+          </fieldset>
+
+          {% if turnstile_site_key %}
+          <div
+            class="cf-turnstile"
+            data-sitekey="{{ turnstile_site_key }}"
+            data-callback="onTurnstile"
+            data-appearance="interaction-only"
+            data-theme="light"
+            data-size="flexible"
+          ></div>
+          {% endif %}
+
+          <button type="submit" class="btn btn--primary btn--full notify-card__submit">Start my sweep alerts</button>
+        </form>
+        <p class="fine-print">
+          Free, no account. We never share your email or send anything but sweeping reminders.
+        </p>
+      </div>
+
+      <div class="notify-panel" id="notify-panel-ics" data-notify-panel="ics" role="tabpanel" aria-labelledby="notify-tab-ics" hidden>
+        <p class="notify-panel__copy">
+          Prefer your calendar? Download the season's sweep dates as an `.ics` file and set your own reminders.
+        </p>
+        <button type="button" class="btn btn--secondary btn--full" id="download-ics">
+          {{ ui.icon('calendar', 18) }} <span id="download-ics-label">Download .ics</span>
+        </button>
+        <div class="calendar-help">
+          <div class="calendar-help__title">Add it to your calendar</div>
+          <ul>
+            <li><strong>Apple Calendar:</strong> open the downloaded file.</li>
+            <li><strong>Google Calendar:</strong> go to Settings, then Import & export.</li>
+            <li><strong>Outlook:</strong> Add calendar, then Upload from file.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card result-card schedule-card">
+      <div class="banner banner--protected result-banner">
+        {{ ui.icon('check-circle', 22) }}
+        <div>
+          <div class="banner__title">You found your sweep zone.</div>
+          <div class="banner__body">Next step: get alerts before these sweeps turn into tickets.</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="result-section-title">
+        <h3 class="section-title">Upcoming sweeps</h3>
+        <span class="badge badge--sky"><span class="badge__dot"></span>City schedule</span>
+      </div>
+      <ul id="result-dates" class="sweep-list"></ul>
+      <p id="result-no-dates" class="muted" hidden style="font-size: 14px">
+        No sweeps are scheduled right now. We'll email you as soon as new dates post.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW: Check inbox (waits for the email click, then advances) ============ -->
+<section id="view-inbox" class="container-narrow" data-view hidden style="padding-top: 56px">
+  <div class="card text-center" style="padding: 36px">
+    <div class="status-icon">{{ ui.icon('mail', 32) }}</div>
+    <h1 class="display-h1" style="font-size: 30px">Check your inbox</h1>
+    <p class="lede" style="margin-bottom: 4px">We sent a confirmation link to</p>
+    <p class="mono-strong" id="inbox-email" style="margin: 0 0 24px">you@email.com</p>
+    <p class="muted" style="max-width: 400px; margin: 0 auto 16px; font-size: 15px">
+      Tap the link to switch on your alerts. It keeps the bots out and confirms we've got the right
+      address.
+    </p>
+    <p id="inbox-waiting" class="muted" style="display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600">
+      <span class="spinner" aria-hidden="true"></span> Waiting for you to confirm — this page will continue on its own…
+    </p>
+    <p id="inbox-continue" hidden style="margin-top: 20px">
+      <a id="inbox-continue-link" class="btn btn--primary btn--lg" href="#">You're confirmed — continue {{ ui.icon('arrow-right', 18) }}</a>
+    </p>
+  </div>
+</section>
+
+{% endblock %}
+{% block scripts %}
+{% if turnstile_site_key %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}
