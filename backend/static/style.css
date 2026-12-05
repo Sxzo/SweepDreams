@@ -333,6 +333,33 @@ h3 {
   text-decoration-color: currentColor;
 }
 
+/* ============================ SEASON STRIP ============================ */
+.season-strip {
+  background: var(--ink-900);
+  color: var(--ink-200);
+}
+.season-strip__inner {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 10px var(--space-5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.season-strip .icon {
+  flex: none;
+  color: var(--sky-300);
+}
+.season-strip p {
+  margin: 0;
+  font: 500 14px/1.4 var(--font-sans);
+}
+.season-strip strong {
+  font-weight: 700;
+  color: #fff;
+}
+
 /* ============================ LOGO ============================ */
 .logo {
   display: inline-flex;
@@ -911,6 +938,54 @@ a.btn--ghost:hover {
   max-width: 760px;
   margin: 0 auto;
   text-align: center;
+}
+.featured-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  margin-bottom: 20px;
+  padding: 0 14px;
+  background: #fff;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-xs);
+  color: var(--ink-900);
+  white-space: nowrap;
+  transition: border-color var(--dur), box-shadow var(--dur), transform var(--dur-fast);
+}
+.featured-pill:hover {
+  color: var(--ink-900);
+  border-color: var(--sky-300);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+.featured-pill:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+.featured-pill .icon {
+  flex: none;
+}
+.featured-pill__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 13px/1 var(--font-sans);
+  color: var(--ink-500);
+}
+.featured-pill__name {
+  font: 800 14px/1 var(--font-sans);
+  letter-spacing: -0.01em;
+}
+.featured-pill__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border-subtle);
+  font: 700 13px/1 var(--font-sans);
+  color: var(--sky-700);
 }
 .find-title {
   max-width: 640px;
@@ -2324,6 +2399,20 @@ a.btn--ghost:hover {
   }
   .find-main {
     padding-top: 32px;
+  }
+  .season-strip p {
+    font-size: 13px;
+  }
+  .featured-pill {
+    gap: 8px;
+    padding: 0 12px;
+  }
+  .featured-pill__label,
+  .featured-pill__cta {
+    font-size: 12px;
+  }
+  .featured-pill__cta {
+    padding-left: 8px;
   }
   .find-lookup > .eyebrow {
     font-size: 10px;

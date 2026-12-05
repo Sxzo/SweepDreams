@@ -7,7 +7,12 @@
 <!-- ============ VIEW: Search ============ -->
 <section id="view-search" class="container find-main" data-view>
   <div class="find-lookup">
-    <div class="eyebrow">Chicago street sweeping · April-November</div>
+    <a class="featured-pill" href="https://www.youtube.com/watch?v=AdSiPggcB9I" target="_blank" rel="noopener">
+      <span class="featured-pill__label">{{ ui.icon('tv', 14) }} As featured on</span>
+      <span class="featured-pill__name">WGN TV</span>
+      <span class="featured-pill__cta">Watch {{ ui.icon('arrow-right', 14) }}</span>
+    </a>
+    <div class="eyebrow">Chicago street sweeping · {% if season_return_year %}Back in April{% else %}April-November{% endif %}</div>
     <h1 class="find-title">Get street sweeping alerts before the ticket.</h1>
     <p class="find-lede">
       Enter your address. We'll match it to Chicago's street-sweeping schedule and notify you

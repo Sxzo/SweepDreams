@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
+from datetime import date
 
 from email_validator import EmailNotValidError, validate_email
 from flask import Flask, jsonify, redirect, render_template, request, url_for
@@ -22,7 +23,7 @@ from backend.services.email import (
     send_zone_change_confirm_email,
 )
 from backend.services.geocode import geocode_address, suggest_addresses
-from backend.services.schedule import format_date
+from backend.services.schedule import format_date, season_return_year
 from backend.services.tokens import (
     make_change_token,
     make_confirm_token,
@@ -102,6 +103,10 @@ def create_app(testing: bool = False) -> Flask:
     # Keep a strong reference so the limiter (held weakly by the route
     # decorators) is not garbage-collected when create_app returns.
     app.extensions["sweepdreams_limiter"] = limiter
+
+    @app.context_processor
+    def _season_context():
+        return {"season_return_year": season_return_year(date.today())}
 
     # ---- pages ----------------------------------------------------------
 

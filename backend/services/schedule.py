@@ -26,6 +26,17 @@ MONTH_NAME_TO_NUMBER = {
 }
 
 
+SEASON_FIRST_MONTH = 4
+SEASON_LAST_MONTH = 11
+
+
+def season_return_year(today: date) -> int | None:
+    """Year sweeping resumes if ``today`` is in the off-season, else ``None``."""
+    if SEASON_FIRST_MONTH <= today.month <= SEASON_LAST_MONTH:
+        return None
+    return today.year + 1 if today.month > SEASON_LAST_MONTH else today.year
+
+
 def parse_days(raw: str | None) -> list[int]:
     """Parse a ``"1,2"`` style day list into integers, ignoring junk."""
     if not raw:

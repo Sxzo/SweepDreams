@@ -5,7 +5,18 @@ from backend.services.schedule import (
     format_date,
     month_to_number,
     parse_days,
+    season_return_year,
 )
+
+
+def test_season_return_year_is_none_during_sweeping_season():
+    assert season_return_year(date(2026, 4, 1)) is None
+    assert season_return_year(date(2026, 11, 30)) is None
+
+
+def test_season_return_year_points_at_next_april():
+    assert season_return_year(date(2026, 12, 1)) == 2027
+    assert season_return_year(date(2027, 3, 31)) == 2027
 
 
 def test_parse_days_basic():

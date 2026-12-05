@@ -18,6 +18,25 @@ def test_index_renders(client):
     assert b'id="view-result"' in resp.data
 
 
+def test_index_links_wgn_feature(client):
+    resp = client.get("/")
+    assert b"As featured on" in resp.data
+    assert b'href="https://www.youtube.com/watch?v=AdSiPggcB9I"' in resp.data
+
+
+def test_season_strip_shows_only_in_off_season(client, monkeypatch):
+    monkeypatch.setattr("backend.app.season_return_year", lambda today: 2027)
+    resp = client.get("/")
+    assert b"Closed for the season." in resp.data
+    assert b"parked until April 2027" in resp.data
+    assert b"Back in April" in resp.data
+
+    monkeypatch.setattr("backend.app.season_return_year", lambda today: None)
+    resp = client.get("/")
+    assert b"Closed for the season." not in resp.data
+    assert b"April-November" in resp.data
+
+
 def test_header_uses_slice_ticket_cta(client):
     resp = client.get("/")
     assert resp.status_code == 200

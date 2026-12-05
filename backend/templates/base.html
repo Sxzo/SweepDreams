@@ -44,6 +44,19 @@
       </div>
     </header>
 
+    {% if season_return_year %}
+    <div class="season-strip" role="status">
+      <div class="season-strip__inner">
+        {{ ui.icon('snowflake', 16) }}
+        <p>
+          <strong>Closed for the season.</strong>
+          The sweepers are parked until April {{ season_return_year }}. Sign up now and your
+          alerts pick back up when they do.
+        </p>
+      </div>
+    </div>
+    {% endif %}
+
     <main>{% block content %}{% endblock %}</main>
 
     <footer class="site-footer">
